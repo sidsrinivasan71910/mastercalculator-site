@@ -254,22 +254,22 @@ demand from **Actions → Update videos**). When it finds a new video it commits
 
 ## GitHub + Firebase setup
 
-The workflow needs one repository secret,
-`FIREBASE_SERVICE_ACCOUNT_MASTERCALCULATOR_SITE`, so GitHub Actions can deploy to
-the `mastercalculator-site` Firebase project. Create it with the Firebase CLI:
+The repository lives at
+<https://github.com/sidsrinivasan71910/mastercalculator-site>. The workflow needs
+one repository secret, `FIREBASE_SERVICE_ACCOUNT_MASTERCALCULATOR_SITE`, so
+GitHub Actions can deploy to the `mastercalculator-site` Firebase project. It is
+already installed; the first workflow run completed successfully.
+
+If you ever need to recreate the secret and let Firebase authorize GitHub
+Actions again, run this single command from the project folder:
 
 ```bash
 firebase init hosting:github
 ```
 
-Pick the GitHub repository, let it install the workflow, and it creates the
-secret for you. The command uses the GitHub CLI, so install that first if needed:
-
-```bash
-brew install gh && gh auth login
-```
-
-For a manual deploy from this folder:
+Pick the repository and accept the defaults. It signs in to GitHub, creates a
+service account, uploads the secret, and writes deploy workflows. For a manual
+deploy from this folder:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
