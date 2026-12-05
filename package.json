@@ -1,0 +1,12 @@
+{
+  "name": "mastercalculator-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Master Calculator website and YouTube feed automation",
+  "scripts": {
+    "update-videos": "node scripts/fetch-videos.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

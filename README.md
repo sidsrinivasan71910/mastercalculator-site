@@ -1,0 +1,318 @@
+# Master Calculator
+
+A small, dependency-free website for the Master Calculator channel: a home page
+that introduces Siddharth, lessons, shorts, study guides, and Block Theorem shorts. Plain HTML, CSS and JavaScript — no build step, no framework, no sign-up.
+
+The look is a clean editorial sans pairing: **Plus Jakarta Sans** for headings,
+**Inter** for body copy, on a deep slate-navy page (`#0B1120`) with soft
+blue-white text. Generous spacing, one soft blue light source, and quiet motion
+(a drawn parabola, a floating graph card, scroll reveals, small hover lifts).
+Dark is the default; the sun button switches to a light version and remembers
+your choice.
+
+## Run it
+
+Just open `index.html` in a browser. That's it.
+
+If you prefer a local server (recommended, so links and fonts behave exactly like
+on the real internet):
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit <http://localhost:8000>.
+
+## The one file you edit
+
+Everything the site shows comes from **`js/data.js`**. Adding content never means
+touching `index.html`.
+
+| What | Where |
+| --- | --- |
+| YouTube, Instagram + email links | `SITE` |
+| Study guide subjects and folders | `GUIDE_SUBJECTS`, `GUIDE_CATEGORIES` |
+| Home page intro (name, badge, one-paragraph bio) | the first object in `TABS` |
+| Lesson subjects → topics → videos | `LESSONS` |
+| Short subjects → topics → videos | `SHORTS` |
+| Study guide cards and Google Doc links | `GUIDES` |
+| Tab order, labels and intro text | `TABS` |
+| Videos added automatically from YouTube | `js/videos.generated.js` |
+
+### Add a lesson or short
+
+Lessons live in `LESSONS`; short-form videos live in `SHORTS`. Both use the same
+shape: **subject → topics → videos**. Add a subject object, a topic inside it,
+then a video inside that:
+
+```js
+const LESSONS = videoLibrary("lesson", [
+  {
+    subject: "Math",
+    topics: [
+      {
+        name: "Fractions",
+        videos: [
+          {
+            title: "Adding fractions",
+            duration: "4:05",
+            glyph: "½",
+            tone: 1,
+            link: "https://www.youtube.com/watch?v=VIDEO_ID",
+            description: "A quick walkthrough of common denominators.",
+            tags: ["Simplifying fractions", "Mixed numbers"],
+            popular: true
+          }
+        ]
+      }
+    ]
+  }
+]);
+```
+
+A video only needs a `title` and `link`. Everything else is optional:
+
+- `link` — paste the full YouTube URL. `youtu.be/...` and `/shorts/...` work too.
+  Leave it empty and the preview still looks right, but the pane links to your
+  channel instead of embedding.
+- `description` — one or two sentences shown in the reading pane.
+- `duration` — used in the sidebar and the watch-time badge.
+- `glyph` / `tone` — the small symbol and colour on the thumbnail (`tone` is 1–4).
+- `tags` — extra search words.
+- `popular: true` — puts the video in the Home page row.
+- `questions` — optional practice quiz (see below).
+- `id` — optional. If omitted, one is generated from subject, topic and title.
+
+New subjects and topics appear in first-seen order, so reordering the arrays
+reorders the sidebar. The `kind` value is supplied by `videoLibrary`; do not add
+it by hand.
+
+`js/videos.generated.js` is written by the sync script and merged on top of these
+hand-written lists. Anything already in `LESSONS` or `SHORTS` is skipped, so you
+can move a video into the hand-written lists at any time to give it a nicer
+description, tags or quiz.
+
+### Add practice questions
+
+Videos can include an interactive multiple-choice quiz underneath the preview.
+Add a `questions` array to the video object:
+
+```js
+questions: [
+  {
+    question: "Which fraction is equivalent to 0.5?",
+    options: ["1/5", "1/2", "2/5"],
+    correctIndex: 1
+  }
+]
+```
+
+`correctIndex` counts from `0`, so `1` means the second option. Visitors get
+instant right/wrong feedback and a running score. There is no login and nothing
+is saved. Every video in `data.js` has a commented template to copy.
+
+### Add a study guide
+
+The Study Guides tab is a two-column reader. The left sidebar lists subjects,
+then categories, then individual guides inside collapsible accordions. Selecting
+a guide renders its article in the reading pane on the right.
+
+A guide takes these fields:
+
+```js
+categories: ["algebra"],         // one or more ids from GUIDE_CATEGORIES
+mediaType: "guide",              // "guide", "short" or "video"
+featured: true,                  // sorts featured guides first
+keywords: ["cross multiply", "unit rates"],  // extra search words
+content: [                       // the article shown in the reading pane
+  { type: "p", text: "Opening paragraph." },
+  { type: "h", text: "A section heading" },
+  { type: "ul", items: ["First point", "Second point"] },
+  { type: "formula", text: "y = mx + b" },
+  { type: "tip", text: "A short takeaway." },
+  { type: "table", head: ["Shape", "Area"], rows: [["Circle", "πr²"]] }
+]
+```
+
+`docUrl` is optional but recommended. Paste the normal share link for a **Google
+Doc, Sheet, Slides deck or Drive file** and the reader embeds a live preview
+automatically. Other links (Notion, a PDF, a website) become an external-link
+card instead:
+
+```js
+docUrl: "https://docs.google.com/document/d/DOC_ID/edit"
+docUrl: "https://docs.google.com/presentation/d/DECK_ID/edit"
+docUrl: "https://drive.google.com/file/d/FILE_ID/view"
+```
+
+A guide can use article `content`, a `docUrl`, or both. With both, the written
+article comes first and the document preview follows it. With only `docUrl`, the
+preview becomes the guide body. `guideUrl` is still supported as an alias.
+
+`GUIDE_SUBJECTS` near the top of `data.js` controls the top-level units in the
+sidebar — currently **Math**, **Science** and **Study Skills**. Each subject lists
+the `GUIDE_CATEGORIES` ids nested underneath it. The categories are **Fractions &
+Decimals**, **Percentages & Ratios**, **Algebra & Equations**, **Geometry &
+Measurement**, **Number Theory**, **Counting & Probability**, **Biology / USABO**
+and **Study Skills**. A guide can belong to more than one category, and every
+unit and category shows a counter with the number of guides inside it.
+
+The sidebar remembers the last guide you opened and whether you collapsed the
+contents panel. On screens narrower than 980 px the sidebar becomes a slide-out
+drawer opened with the **Contents** button. The pane always shows every match
+while you search; clearing the search restores the full tree.
+
+### Add a whole new tab
+
+1. Make a new library, for example
+   `const PHYSICS = videoLibrary("lesson", [ ... ])`, using the same
+   subject → topics → videos shape as `LESSONS`.
+2. Copy an object in `TABS`, give it a new `id` and `label`, and set
+   `items: PHYSICS`.
+3. Pick a `type`: `"video"`, `"guide"` or `"home"`. Video tabs get the
+   two-column library automatically; add `countWord: "short"` to use "short"
+   in the counts, the way the Shorts tab does.
+
+The header tabs, footer links, sidebar tree, search bar and reader are all
+generated from that list. Tab ids become the URL hash (`#physics`), so they are
+shareable.
+
+### The Home tab
+
+The first tab uses `type: "home"` and has no `items`. Edit its `name`, `eyebrow`
+and `paragraphs` right in `TABS`. The hero is deliberately minimal — badge,
+headline, one short intro and two buttons — so keep `paragraphs` to a sentence
+or two; the first entry is the lede. The old `tags` field is no longer used.
+The "Pick a section" cards underneath are built from the other tabs
+automatically, so a new tab appears there too.
+
+The "Popular videos" row is built from `popular: true` flags across `LESSONS`
+and `SHORTS`. That keeps the three front-page picks under your control as the
+channel grows. Clicking one opens its tab with that video already selected.
+
+### Search and the library layout
+
+Every content tab gets these automatically — there is nothing to configure.
+
+- The magnifier opens a search field for that tab. It matches titles,
+  descriptions, subjects, categories, keywords, card tags and extra search tags in
+  real time. Press Escape or the X to clear it.
+- The search field suggests the specific tags used in that tab, so typing
+  "frac" offers "Fractions" and "Simplifying fractions" — picking one searches
+  for it directly.
+- Lessons and Shorts share the Study Guides layout: a collapsible contents tree
+  on the left built from each item's `subject` and `topic`, and the video in the
+  pane on the right. Study Guides build their tree from `GUIDE_SUBJECTS` and
+  `GUIDE_CATEGORIES` instead.
+- Selecting a video or guide opens it in the pane and expands the unit and
+  chapter that contain it. Unit and chapter counters always reflect the content,
+  not the current search.
+- The **Contents** button opens the sidebar drawer on mobile and collapses or
+  expands the sidebar on desktop. Each tab remembers what you collapsed.
+- Search filters the tree in place. The visible match count and the screen-reader
+  status both update, and clearing the search restores the full tree.
+
+Every `id` in the content must be unique across all tabs — that is how a Home
+popular card knows which video to select. Auto-synced IDs are prefixed with `yt-`.
+
+## Google Analytics
+
+`index.html` includes a commented-out GA4 snippet in the `<head>`. Replace both
+`G-JH3ZS60KXH` placeholders with your Measurement ID, then remove the comment
+markers around the two script tags.
+
+## Automatic YouTube sync
+
+`scripts/fetch-videos.js` reads the channel RSS feed
+(`UC7q3mq7FkHy3jIsWntT5OYg`), works out which uploads are Lessons and which are
+Shorts, guesses a subject and topic, and writes `js/videos.generated.js`. The site
+merges that file into `LESSONS` and `SHORTS` at load time and skips duplicates.
+
+Run it by hand any time:
+
+```bash
+npm run update-videos
+```
+
+To correct a guess, add the video ID to `scripts/video-overrides.json`:
+
+```json
+{
+  "dQw4w9WgXcQ": {
+    "subject": "Math",
+    "topic": "Fractions",
+    "glyph": "½",
+    "tone": 2,
+    "popular": false
+  }
+}
+```
+
+`.github/workflows/update-videos.yml` runs the script every six hours (and on
+demand from **Actions → Update videos**). When it finds a new video it commits
+`js/videos.generated.js` and deploys Firebase Hosting.
+
+## GitHub + Firebase setup
+
+The workflow needs one repository secret,
+`FIREBASE_SERVICE_ACCOUNT_MASTERCALCULATOR_SITE`, so GitHub Actions can deploy to
+the `mastercalculator-site` Firebase project. Create it with the Firebase CLI:
+
+```bash
+firebase init hosting:github
+```
+
+Pick the GitHub repository, let it install the workflow, and it creates the
+secret for you. The command uses the GitHub CLI, so install that first if needed:
+
+```bash
+brew install gh && gh auth login
+```
+
+For a manual deploy from this folder:
+
+```bash
+export PATH="$HOME/.local/node/bin:$PATH"
+firebase deploy --only hosting
+```
+
+## Files
+
+```
+index.html                  shell: header, tab hosts, graph template
+css/style.css               all styling, dark + light theme
+js/data.js                  ← hand-written content lives here
+js/videos.generated.js      auto-synced YouTube uploads (do not edit)
+js/main.js                  tabs, search, layouts, previews, practice questions
+scripts/fetch-videos.js     RSS → videos.generated.js
+scripts/video-overrides.json  optional per-video fixes
+.github/workflows/update-videos.yml  six-hour sync + Firebase deploy
+assets/favicon.svg          neon calculator icon
+```
+
+## Nice details already included
+
+- Tabs are generated from data, work with the keyboard (arrow keys, Home, End),
+  and are deep-linkable (`#home`, `#lessons`, `#shorts`, `#study-guides`).
+  Old `#videos` links open Lessons.
+- Light and dark theme, remembered in `localStorage`.
+- Video previews are dark-tinted thumbnails that blend into the reader; clicking
+  one swaps in the inline YouTube player. Lesson quizzes give instant feedback
+  and a running score, with no login.
+- Responsive from 320 px up, and it respects `prefers-reduced-motion`.
+- Per-tab collapsible search and a contents tree with counters that collapses on
+  desktop and slides out on mobile, plus a full reading pane with modern sans
+  headings and formatted lesson content.
+- A hero with no runaway spacing: the header has a fixed height, and the hero is
+  sized against `100svh` minus that header. It lands exactly in one screen on
+  desktop and typical phones; very narrow screens let it grow instead of clipping.
+- Staggered hero entrance, a one-time parabola draw, root points that pop in, a
+  slow levitation on the graph card, IntersectionObserver scroll reveals and
+  smooth hover lifts — all disabled by `prefers-reduced-motion`.
+- A Home-page "Popular videos" row driven by `popular: true` in the data file.
+
+## About the logo
+
+The palette, glow and favicon use the same electric-blue family. The uploaded
+logo image is not in the repo — drop the file into `assets/` if you want to use
+it as a social preview image (`og:image`) or swap the SVG favicon for it.
