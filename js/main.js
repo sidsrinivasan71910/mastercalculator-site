@@ -122,7 +122,7 @@
       ? '<div class="doc-frame">' +
           '<iframe src="' + esc(info.embed) + '" title="' + esc("Preview of " + item.title) + '" loading="lazy" allowfullscreen></iframe>' +
         "</div>"
-      : '<p class="doc-note">Preview unavailable — use Open document.</p>';
+      : "";
 
     return (
       '<section class="doc-preview' + (info.embed ? "" : " is-link") + '" data-doc-preview>' +

@@ -2739,13 +2739,6 @@ ul { margin: 0; padding: 0; }
   border: 0;
 }
 
-.doc-note {
-  margin: 0;
-  padding: 18px 14px;
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
 .doc-preview.is-link .doc-preview-head { border-bottom: 0; }
 
 /* ---------- 12. opening motion ---------- */
