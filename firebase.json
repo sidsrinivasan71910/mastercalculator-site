@@ -4,10 +4,19 @@
     "ignore": [
       "firebase.json",
       ".firebaserc",
-      "node_modules/",
-      ".git/",
+      ".git",
+      ".git/**",
+      ".firebase",
+      ".firebase/**",
+      ".github",
+      ".github/**",
+      "scripts",
+      "scripts/**",
+      "package.json",
+      "package-lock.json",
+      ".gitignore",
       "README.md",
-      "server.log"
+      "**/*.log"
     ],
     "rewrites": [
       {
