@@ -1315,13 +1315,13 @@
     if (select) select(itemId, {});
   }
 
-  tabButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
+  if (tabsBar) {
+    tabsBar.addEventListener("click", function (event) {
+      var button = event.target.closest(".tab");
+      if (!button || !tabsBar.contains(button)) return;
       activate(button.dataset.tab, { push: true, scroll: true });
     });
-  });
 
-  if (tabsBar) {
     tabsBar.addEventListener("keydown", function (event) {
       var index = tabButtons.indexOf(document.activeElement);
       if (index < 0) return;
