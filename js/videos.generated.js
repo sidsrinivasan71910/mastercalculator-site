@@ -3,6 +3,26 @@ const AUTO_VIDEOS = {
   "channelId": "UC7q3mq7FkHy3jIsWntT5OYg",
   "lessons": [
     {
+      "id": "yt--mqTLJX6zNM",
+      "videoId": "-mqTLJX6zNM",
+      "title": "Parts of an Atom",
+      "description": "Welcome to Master Calculator! Today we are going over parts of an atom including: protons, neutrons, electrons, the nucleus, and the electron shells. Up next we are going to…",
+      "subject": "Science",
+      "topic": "Lessons",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "▶",
+      "tone": 3,
+      "link": "https://www.youtube.com/watch?v=-mqTLJX6zNM",
+      "tags": [
+        "Science",
+        "Lessons"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-07T00:52:16+00:00"
+    },
+    {
       "id": "yt-SUoSI0iDQdI",
       "videoId": "SUoSI0iDQdI",
       "title": "What is Neutral Geometry?",
@@ -101,26 +121,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-09-20T18:19:35+00:00"
-    },
-    {
-      "id": "yt-jZXkLuAmx0o",
-      "videoId": "jZXkLuAmx0o",
-      "title": "Solving One Step Linear Equations!",
-      "description": "Hi everyone and welcome to Master Calculator! Today we're learning how to solve one step linear equations. In the future I will upload videos about two step equations, and will…",
-      "subject": "Math",
-      "topic": "Algebra",
-      "kind": "lesson",
-      "duration": "7:07",
-      "glyph": "x",
-      "tone": 4,
-      "link": "https://www.youtube.com/watch?v=jZXkLuAmx0o",
-      "tags": [
-        "Math",
-        "Algebra"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-09-07T12:00:35+00:00"
     }
   ],
   "shorts": [
