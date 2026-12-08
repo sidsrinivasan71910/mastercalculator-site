@@ -125,6 +125,26 @@ const AUTO_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "yt-kjBy2jNYxa8",
+      "videoId": "kjBy2jNYxa8",
+      "title": "Hmmmm. Comment your answers",
+      "description": "Good luck on your next test!",
+      "subject": "Math",
+      "topic": "Shorts",
+      "kind": "short",
+      "duration": "",
+      "glyph": "⚡",
+      "tone": 3,
+      "link": "https://www.youtube.com/shorts/kjBy2jNYxa8",
+      "tags": [
+        "Math",
+        "Shorts"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-08T03:09:26+00:00"
+    },
+    {
       "id": "yt-rRt-3AJQ5Ho",
       "videoId": "rRt-3AJQ5Ho",
       "title": "Thank you for 100 subs! #mastercalculator",
@@ -298,30 +318,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-09-13T03:25:40+00:00"
-    },
-    {
-      "id": "yt-pOKaZPs1l3A",
-      "videoId": "pOKaZPs1l3A",
-      "title": "Master Calculator Instagram Account! #mastercalculator #instagram #educationalcontent #follow",
-      "description": "If you like my channel, then you'll love the content on my Instagram account. Just go on your phone, and search up mastercalculator.math!",
-      "subject": "Master Calculator",
-      "topic": "Channel",
-      "kind": "short",
-      "duration": "00:21",
-      "glyph": "⚡",
-      "tone": 2,
-      "link": "https://www.youtube.com/shorts/pOKaZPs1l3A",
-      "tags": [
-        "mastercalculator",
-        "instagram",
-        "educationalcontent",
-        "follow",
-        "Master Calculator",
-        "Channel"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-09-07T13:35:10+00:00"
     }
   ]
 };
