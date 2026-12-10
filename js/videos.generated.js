@@ -132,7 +132,7 @@ const AUTO_VIDEOS = {
       "subject": "Math",
       "topic": "Shorts",
       "kind": "short",
-      "duration": "",
+      "duration": "00:27",
       "glyph": "⚡",
       "tone": 3,
       "link": "https://www.youtube.com/shorts/kjBy2jNYxa8",
