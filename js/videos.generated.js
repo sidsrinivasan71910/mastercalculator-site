@@ -10,7 +10,7 @@ const AUTO_VIDEOS = {
       "subject": "Science",
       "topic": "Lessons",
       "kind": "lesson",
-      "duration": "",
+      "duration": "1:00",
       "glyph": "▶",
       "tone": 3,
       "link": "https://www.youtube.com/watch?v=-mqTLJX6zNM",
