@@ -272,7 +272,7 @@
       '<div class="home-hero">' +
         '<div class="home-copy">' +
           (tab.eyebrow ? '<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>' + esc(tab.eyebrow) + "</p>" : "") +
-          '<h1 class="home-title">Hi, I&rsquo;m <em>' + esc(tab.name || "Siddharth") + ".</em></h1>" +
+          '<h1 class="home-title">Welcome to ' + esc(tab.name || "Master Calculator") + ".</h1>" +
           paragraphs.map(function (text) { return '<p class="home-lede">' + esc(text) + "</p>"; }).join("") +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" data-site-link="youtube" href="#" target="_blank" rel="noopener">Subscribe on YouTube ' + ICON_ARROW + "</a>" +

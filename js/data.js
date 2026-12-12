@@ -788,7 +788,7 @@ const TABS = [
     label: "Home",
     type: "home",
     eyebrow: "9th grader · math & science",
-    name: "Siddharth Srinivasan",
+    name: "Master Calculator",
     paragraphs: [
       "I'm a 9th grader who loves math and science, and I built this site to explain the ideas school skips. Every lesson is short, visual, and made to finally make it click."
     ]
