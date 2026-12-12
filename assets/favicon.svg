@@ -1,39 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Master Calculator">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a2038" />
-      <stop offset="0.55" stop-color="#060d1a" />
-      <stop offset="1" stop-color="#0a1628" />
+      <stop offset="0" stop-color="#0a2038"/><stop offset="0.55" stop-color="#060d1a"/><stop offset="1" stop-color="#0a1628"/>
     </linearGradient>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e0f2fe" />
-      <stop offset="0.45" stop-color="#38bdf8" />
-      <stop offset="1" stop-color="#0284c7" />
+    <linearGradient id="fill" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#e0f2fe"/><stop offset="0.45" stop-color="#7dd3fc"/><stop offset="0.75" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/>
     </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="1.6" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"/>
+      <feFlood flood-color="#38bdf8" flood-opacity="0.45" result="c"/>
+      <feComposite in="c" in2="b" operator="in" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-
-  <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect x="5.5" y="5.5" width="53" height="53" rx="12" fill="none" stroke="#38bdf8" stroke-opacity="0.35" />
-
-  <g filter="url(#glow)">
-    <g fill="none" stroke="url(#neon)" stroke-width="3.2" stroke-linecap="round">
-      <rect x="17" y="13" width="30" height="38" rx="8" />
-      <path d="M23 23h18" />
-    </g>
-    <g fill="#38bdf8">
-      <circle cx="25" cy="32" r="2.3" />
-      <circle cx="32" cy="32" r="2.3" />
-      <circle cx="39" cy="32" r="2.3" />
-      <circle cx="25" cy="41" r="2.3" />
-      <circle cx="32" cy="41" r="2.3" />
-      <circle cx="39" cy="41" r="2.3" />
-    </g>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="12" fill="none" stroke="#38bdf8" stroke-opacity="0.32"/>
+  <g filter="url(#glow)" fill="url(#fill)" paint-order="stroke" stroke="#082f49" stroke-width="1.6" stroke-linejoin="round">
+    <g transform="translate(9.000 42.061) scale(0.027947 -0.027947)"><path d="M56 0V720H216L460 429L703 720H864V0H708V483L460 187L211 482V0ZM1132 0Q1091 0 1057.5 20.0Q1024 40 1004.0 73.5Q984 107 984 148V572Q984 613 1004.0 646.5Q1024 680 1057.5 700.0Q1091 720 1132 720H1702V564H1172Q1156 564 1147.5 556.0Q1139 548 1139 531V189Q1139 173 1147.5 164.5Q1156 156 1172 156H1702V0Z"/></g>
   </g>
 </svg>

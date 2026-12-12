@@ -1,7 +1,7 @@
 # Master Calculator
 
-A small, dependency-free website for the Master Calculator channel: a home page
-that introduces Siddharth, lessons, shorts, study guides, and Block Theorem shorts. Plain HTML, CSS and JavaScript — no build step, no framework, no sign-up.
+A small, dependency-free website for the Master Calculator channel: a home page,
+lessons, shorts, study guides, and Block Theorem shorts. Plain HTML, CSS and JavaScript — no build step, no framework, no sign-up.
 
 The look is a clean editorial sans pairing: **Plus Jakarta Sans** for headings,
 **Inter** for body copy, on a deep slate-navy page (`#0B1120`) with soft
@@ -31,7 +31,7 @@ touching `index.html`.
 | What | Where |
 | --- | --- |
 | YouTube, Instagram + email links | `SITE` |
-| Study guide subjects and folders | `GUIDE_SUBJECTS`, `GUIDE_CATEGORIES` |
+| Study guide subjects and sidebar topics | `GUIDE_SUBJECTS`, plus each guide's `subject` and `topic` |
 | Home page intro (name, badge, one-paragraph bio) | the first object in `TABS` |
 | Lesson subjects → topics → videos | `LESSONS` |
 | Short subjects → topics → videos | `SHORTS` |
@@ -113,49 +113,67 @@ is saved. Every video in `data.js` has a commented template to copy.
 
 ### Add a study guide
 
-The Study Guides tab is a two-column reader. The left sidebar lists subjects,
-then categories, then individual guides inside collapsible accordions. Selecting
-a guide renders its article in the reading pane on the right.
+The Study Guides tab is a two-column reader. The left sidebar lists **subjects
+→ topics → guides**; selecting a guide renders it in the pane on the right.
 
-A guide takes these fields:
+A guide is one object in `GUIDES`. Its `topic` is the folder name in the
+sidebar — reuse an existing topic to add another guide to it, or type a new
+name and the topic appears automatically.
+
+There are two example guides in `js/data.js` (one Math, one Science). Copy one,
+change the `id`, `subject`, `topic` and `title`, then paste in your document
+link:
 
 ```js
-categories: ["algebra"],         // one or more ids from GUIDE_CATEGORIES
-mediaType: "guide",              // "guide", "short" or "video"
-featured: true,                  // sorts featured guides first
-keywords: ["cross multiply", "unit rates"],  // extra search words
-content: [                       // the article shown in the reading pane
-  { type: "p", text: "Opening paragraph." },
-  { type: "h", text: "A section heading" },
-  { type: "ul", items: ["First point", "Second point"] },
-  { type: "formula", text: "y = mx + b" },
-  { type: "tip", text: "A short takeaway." },
-  { type: "table", head: ["Shape", "Area"], rows: [["Circle", "πr²"]] }
-]
+{
+  id: "algebra-1",                 // unique name
+  subject: "math",                 // "math" or "science"
+  topic: "Algebra",                // sidebar folder
+  title: "Linear equations",
+  description: "One sentence about the guide.",
+  tags: ["Slope", "Graphing"],
+  mediaType: "guide",              // "guide", "short" or "video"
+  keywords: ["solve for x", "slope"],
+  read: "8 min read",
+
+  // File → Share → Publish to web → Publish in Google Docs
+  docUrl: "https://docs.google.com/document/d/e/2PACX-.../pub",
+
+  // Optional. Delete this if the document is the whole guide.
+  content: [
+    { type: "p", text: "Opening paragraph." },
+    { type: "h", text: "A section heading" },
+    { type: "ul", items: ["First point", "Second point"] },
+    { type: "formula", text: "y = mx + b" },
+    { type: "tip", text: "A short takeaway." },
+    { type: "table", head: ["Shape", "Area"], rows: [["Circle", "πr²"]] }
+  ]
+}
 ```
 
-`docUrl` is optional but recommended. Paste the normal share link for a **Google
-Doc, Sheet, Slides deck or Drive file** and the reader embeds a live preview
-automatically. Other links (Notion, a PDF, a website) become an external-link
-card instead:
+`docUrl` is optional but recommended. Paste either the normal share link or the
+**published-to-web** link for a Google Doc, Sheet, Slides deck or Drive file.
+Published links are detected automatically:
 
 ```js
+docUrl: "https://docs.google.com/document/d/e/2PACX-.../pub"
 docUrl: "https://docs.google.com/document/d/DOC_ID/edit"
 docUrl: "https://docs.google.com/presentation/d/DECK_ID/edit"
 docUrl: "https://drive.google.com/file/d/FILE_ID/view"
 ```
 
-A guide can use article `content`, a `docUrl`, or both. With both, the written
-article comes first and the document preview follows it. With only `docUrl`, the
-preview becomes the guide body. `guideUrl` is still supported as an alias.
+The reader builds a live preview and adds an **Open in new tab** button. If the
+preview cannot load, a fallback link under it opens the document too. Other
+links (Notion, a PDF, a website) become an external-link card instead.
+
+A guide can use article `content`, a `docUrl`, or both. With both, the document
+preview appears first and the written article follows it. With only `docUrl`,
+the preview is the whole guide body. `guideUrl` is still supported as an alias
+for `docUrl`.
 
 `GUIDE_SUBJECTS` near the top of `data.js` controls the top-level units in the
-sidebar — currently **Math**, **Science** and **Study Skills**. Each subject lists
-the `GUIDE_CATEGORIES` ids nested underneath it. The categories are **Fractions &
-Decimals**, **Percentages & Ratios**, **Algebra & Equations**, **Geometry &
-Measurement**, **Number Theory**, **Counting & Probability**, **Biology / USABO**
-and **Study Skills**. A guide can belong to more than one category, and every
-unit and category shows a counter with the number of guides inside it.
+sidebar — currently **Math** and **Science**. To add a subject, add one line
+there and use its `id` on a guide.
 
 The sidebar remembers the last guide you opened and whether you collapsed the
 contents panel. On screens narrower than 980 px the sidebar becomes a slide-out
@@ -195,15 +213,15 @@ channel grows. Clicking one opens its tab with that video already selected.
 Every content tab gets these automatically — there is nothing to configure.
 
 - The magnifier opens a search field for that tab. It matches titles,
-  descriptions, subjects, categories, keywords, card tags and extra search tags in
+  descriptions, subjects, topics, keywords, card tags and extra search tags in
   real time. Press Escape or the X to clear it.
 - The search field suggests the specific tags used in that tab, so typing
   "frac" offers "Fractions" and "Simplifying fractions" — picking one searches
   for it directly.
 - Lessons and Shorts share the Study Guides layout: a collapsible contents tree
   on the left built from each item's `subject` and `topic`, and the video in the
-  pane on the right. Study Guides build their tree from `GUIDE_SUBJECTS` and
-  `GUIDE_CATEGORIES` instead.
+  pane on the right. Study Guides build their tree from the `subject` and
+  `topic` fields on each guide, grouped under `GUIDE_SUBJECTS`.
 - Selecting a video or guide opens it in the pane and expands the unit and
   chapter that contain it. Unit and chapter counters always reflect the content,
   not the current search.

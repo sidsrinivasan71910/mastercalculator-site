@@ -2653,11 +2653,12 @@ ul { margin: 0; padding: 0; }
 /* ---------- 10d. document preview ---------- */
 
 .doc-preview {
-  margin-top: 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  margin-top: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
   background: var(--surface-2);
   overflow: hidden;
+  box-shadow: 0 30px 70px -62px var(--ambient);
 }
 
 .doc-preview-head {
@@ -2665,8 +2666,9 @@ ul { margin: 0; padding: 0; }
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
 }
 
 .doc-preview-badge {
@@ -2678,16 +2680,22 @@ ul { margin: 0; padding: 0; }
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .doc-preview-copy {
   display: grid;
-  flex: 1;
-  min-width: 160px;
+  flex: 1 1 200px;
+  min-width: 140px;
   gap: 2px;
 }
 
-.doc-preview-copy strong { font-size: 0.9rem; }
+.doc-preview-copy strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
 
 .doc-preview-copy span {
   color: var(--muted);
@@ -2697,21 +2705,33 @@ ul { margin: 0; padding: 0; }
 .doc-preview .btn-compact {
   padding: 7px 12px;
   font-size: 0.74rem;
+  white-space: nowrap;
 }
 
 .doc-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  min-height: 320px;
-  background: var(--surface);
+  height: clamp(340px, 60vh, 680px);
+  background: #fff;
 }
 
 .doc-frame iframe {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.doc-preview-note {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.doc-preview-note a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .doc-preview.is-link .doc-preview-head { border-bottom: 0; }
@@ -2948,6 +2968,13 @@ ul { margin: 0; padding: 0; }
   .reader-body > p:first-child::first-letter { font-size: 2.9em; }
   .reader-body .formula { padding: 14px 15px; font-size: 0.8rem; }
   .reader-body .guide-tip { flex-direction: column; gap: 8px; padding: 16px; }
+
+  .doc-preview { margin-top: 20px; border-radius: 14px; }
+  .doc-preview-head { padding: 12px; }
+  .doc-preview-open { width: 100%; justify-content: center; }
+  .doc-frame { height: 58vh; min-height: 340px; }
+  .doc-preview-note { padding: 10px 12px; }
+
   .reader-foot { align-items: flex-start; gap: 18px; margin-top: 36px; }
   .reader-foot .btn { width: 100%; }
   .reader-next-link { font-size: 1.2rem; }

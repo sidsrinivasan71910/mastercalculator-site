@@ -9,7 +9,6 @@
   var DATA = typeof SITE_DATA !== "undefined" ? SITE_DATA : { site: {}, tabs: [] };
   var site = DATA.site || {};
   var tabsData = DATA.tabs || [];
-  var guideCategoryOrder = DATA.guideCategories || [];
   var guideSubjectOrder = DATA.guideSubjects || [];
 
   var root = document.documentElement;
@@ -79,38 +78,78 @@
 
   var MEDIA_LABELS = { guide: "Study Guide", short: "Short", video: "Video" };
 
-  function guideCategoryLabel(id) {
-    var found = guideCategoryOrder.filter(function (category) { return category.id === id; })[0];
-    return found ? found.label : id;
-  }
-
-  function guideCategoryById(id) {
-    return guideCategoryOrder.filter(function (category) { return category.id === id; })[0] || { id: id, label: id };
+  function guideSubjectLabel(id) {
+    var found = guideSubjectOrder.filter(function (subject) { return subject.id === id; })[0];
+    return found ? found.label : "";
   }
 
   /* ---------- documents ---------- */
 
   function docInfo(url) {
-    var value = String(url || "");
+    var value = String(url || "").trim();
     if (!value) return null;
 
+    // Published Google files use /d/e/ instead of /d/. They need a
+    // different embed URL than a normal “share” link.
+    var published = /\/d\/e\//.test(value);
+
     var types = [
-      { re: /docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)/, kind: "Google Doc", base: "https://docs.google.com/document/d/", suffix: "/preview" },
-      { re: /docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]+)/, kind: "Google Sheet", base: "https://docs.google.com/spreadsheets/d/", suffix: "/preview" },
-      { re: /docs\.google\.com\/presentation\/d\/([A-Za-z0-9_-]+)/, kind: "Google Slides", base: "https://docs.google.com/presentation/d/", suffix: "/preview" },
-      { re: /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/, kind: "Google Drive file", base: "https://drive.google.com/file/d/", suffix: "/preview" },
-      { re: /drive\.google\.com\/open\?id=([A-Za-z0-9_-]+)/, kind: "Google Drive file", base: "https://drive.google.com/file/d/", suffix: "/preview" },
-      { re: /drive\.google\.com\/folders\/([A-Za-z0-9_-]+)/, kind: "Google Drive folder", base: "https://drive.google.com/embeddedfolderview?id=", suffix: "#grid" }
+      {
+        re: /docs\.google\.com\/document\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        kind: "Google Doc",
+        embed: function (id) {
+          return published
+            ? "https://docs.google.com/document/d/e/" + id + "/pub?embedded=true"
+            : "https://docs.google.com/document/d/" + id + "/preview";
+        }
+      },
+      {
+        re: /docs\.google\.com\/spreadsheets\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        kind: "Google Sheet",
+        embed: function (id) {
+          return published
+            ? "https://docs.google.com/spreadsheets/d/e/" + id + "/pubhtml?widget=true&headers=false"
+            : "https://docs.google.com/spreadsheets/d/" + id + "/preview";
+        }
+      },
+      {
+        re: /docs\.google\.com\/presentation\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        kind: "Google Slides",
+        embed: function (id) {
+          return published
+            ? "https://docs.google.com/presentation/d/e/" + id + "/embed"
+            : "https://docs.google.com/presentation/d/" + id + "/preview";
+        }
+      },
+      {
+        re: /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/,
+        kind: "Google Drive file",
+        embed: function (id) { return "https://drive.google.com/file/d/" + id + "/preview"; }
+      },
+      {
+        re: /drive\.google\.com\/open\?id=([A-Za-z0-9_-]+)/,
+        kind: "Google Drive file",
+        embed: function (id) { return "https://drive.google.com/file/d/" + id + "/preview"; }
+      },
+      {
+        re: /drive\.google\.com\/folders\/([A-Za-z0-9_-]+)/,
+        kind: "Google Drive folder",
+        embed: function (id) { return "https://drive.google.com/embeddedfolderview?id=" + id + "#grid"; }
+      }
     ];
 
     for (var i = 0; i < types.length; i += 1) {
       var match = value.match(types[i].re);
       if (match) {
-        return { kind: types[i].kind, embed: types[i].base + match[1] + types[i].suffix };
+        return {
+          kind: types[i].kind,
+          embed: types[i].embed(match[1]),
+          open: value
+        };
       }
     }
 
-    return { kind: "Document", embed: "" };
+    return { kind: "Document", embed: "", open: value };
   }
 
   function docPreviewMarkup(item) {
@@ -118,21 +157,27 @@
     var info = docInfo(url);
     if (!info) return "";
 
-    var body = info.embed
+    var isEmbed = !!info.embed;
+    var openUrl = info.open || url;
+
+    var body = isEmbed
       ? '<div class="doc-frame">' +
           '<iframe src="' + esc(info.embed) + '" title="' + esc("Preview of " + item.title) + '" loading="lazy" allowfullscreen></iframe>' +
-        "</div>"
+        "</div>" +
+        '<p class="doc-preview-note">Preview not loading? ' +
+          '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open the document in a new tab</a>.' +
+        "</p>"
       : "";
 
     return (
-      '<section class="doc-preview' + (info.embed ? "" : " is-link") + '" data-doc-preview>' +
+      '<section class="doc-preview' + (isEmbed ? "" : " is-link") + '" data-doc-preview>' +
         '<div class="doc-preview-head">' +
           '<span class="doc-preview-badge">' + esc(info.kind) + "</span>" +
           '<div class="doc-preview-copy">' +
-            "<strong>" + esc(item.title) + "</strong>" +
-            "<span>" + (info.embed ? "Preview" : "External link") + " · opens in a new tab</span>" +
+            "<strong>Document preview</strong>" +
+            "<span>" + (isEmbed ? "Published to the web · opens in a new tab" : "External link · opens in a new tab") + "</span>" +
           "</div>" +
-          '<a class="btn btn-primary btn-compact" href="' + esc(url) + '" target="_blank" rel="noopener">Open document ' + ICON_ARROW + "</a>" +
+          '<a class="btn btn-primary btn-compact doc-preview-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open in new tab ' + ICON_ARROW + "</a>" +
         "</div>" +
         body +
       "</section>"
@@ -323,52 +368,42 @@
     return groups;
   }
 
-  function guideItemsForCategory(items, categoryId) {
-    return items.filter(function (item) {
-      return (item.categories || []).indexOf(categoryId) > -1;
-    });
-  }
-
   function guideItemsForSubject(items, subject) {
     return items.filter(function (item) {
-      return (item.categories || []).some(function (id) {
-        return (subject.categories || []).indexOf(id) > -1;
-      });
+      return item.subject === subject.id;
     });
   }
 
   function guideUnits(tab) {
     var items = tab.items || [];
-    var units = [];
 
-    guideSubjectOrder.forEach(function (subject, index) {
+    return guideSubjectOrder.map(function (subject, index) {
       var subjectItems = guideItemsForSubject(items, subject);
-      if (!subjectItems.length) return;
+      if (!subjectItems.length) return null;
 
-      var chapters = (subject.categories || [])
-        .map(guideCategoryById)
-        .filter(function (category) { return guideItemsForCategory(items, category.id).length; })
-        .map(function (category) {
-          var categoryItems = guideItemsForCategory(items, category.id);
-          return {
-            key: category.id,
-            title: category.label,
-            count: categoryItems.length,
-            items: categoryItems.map(function (item) {
-              return { id: item.id, title: item.title, meta: shortRead(item.read) };
-            })
-          };
-        });
+      // Topics are built from the `topic` labels on the guides, so a
+      // new topic appears automatically when you add a guide with a
+      // new topic name. Guides keep the order they have in data.js.
+      var topics = [];
+      var byTopic = {};
 
-      units.push({
+      subjectItems.forEach(function (item) {
+        var name = item.topic || "General";
+        if (!byTopic[name]) {
+          byTopic[name] = { key: name, title: name, count: 0, items: [] };
+          topics.push(byTopic[name]);
+        }
+        byTopic[name].count += 1;
+        byTopic[name].items.push({ id: item.id, title: item.title, meta: shortRead(item.read) });
+      });
+
+      return {
         key: subject.id || String(index),
         title: subject.label,
         count: subjectItems.length,
-        chapters: chapters
-      });
-    });
-
-    return units;
+        chapters: topics
+      };
+    }).filter(Boolean);
   }
 
   function videoUnits(tab) {
@@ -474,8 +509,7 @@
     var values = [];
 
     (tab.items || []).forEach(function (item) {
-      var categories = (item.categories || []).map(guideCategoryLabel);
-      [item.topic].concat(item.tags || [], item.topics || [], item.keywords || [], categories).forEach(function (value) {
+      [item.topic].concat(item.tags || [], item.topics || [], item.keywords || []).forEach(function (value) {
         if (value && values.indexOf(value) === -1) values.push(value);
       });
     });
@@ -560,13 +594,12 @@
   }
 
   function readerMarkup(item, next) {
-    var categories = (item.categories || []).map(guideCategoryLabel).filter(Boolean);
-    var kicker = [item.subject || "Study guide"].concat(categories).join(" · ");
+    var kicker = [guideSubjectLabel(item.subject), item.topic].filter(Boolean).join(" · ") || "Study guide";
     var media = MEDIA_LABELS[item.mediaType] || "Study guide";
     var url = item.docUrl || item.guideUrl || "";
     var content = (item.content || []).map(blockMarkup).join("");
     var doc = docPreviewMarkup(item);
-    var body = content && doc ? content + doc : content || doc;
+    var body = doc && content ? doc + content : doc || content;
 
     if (!body) {
       body = '<p class="reader-empty">This guide is still being written. In the meantime, the original notes are linked below.</p>';
@@ -789,11 +822,12 @@
 
   function searchText(item) {
     var parts = [item.title, item.description, item.topic, item.subject, item.kind, item.duration, item.glyph];
+    var subject = guideSubjectLabel(item.subject);
 
+    if (subject) parts.push(subject);
     if (item.tags) parts = parts.concat(item.tags);
     if (item.topics) parts = parts.concat(item.topics);
     if (item.keywords) parts = parts.concat(item.keywords);
-    if (item.categories) parts = parts.concat(item.categories.map(guideCategoryLabel));
 
     return parts.join(" ").toLowerCase();
   }
