@@ -418,7 +418,7 @@ const GUIDES = [
      ========================================================== */
   {
     id: "neutralgeometry-axioms",
-    subject: "Geometry",
+    subject: "Math",
     topic: "Neutral Geometry",
     title: "Axioms of Neutral Geometry",
     description: "These are the basic axioms, or rules, we use to prove other theorems in neutral geometry.",
@@ -430,6 +430,21 @@ const GUIDES = [
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
     docUrl: "https://docs.google.com/document/d/e/2PACX-1vS4OT1LPiBGB34HimFezA7Bl_6bnbTbrmJ7noAv4_SD3yigKp1qzXbAK4v9-1D1MvZffVpunsRPR72u/pub"
+  },
+ {
+    id: "geometry-trianglecong",
+    subject: "Math",
+    topic: "Geometry",
+    title: "Triangle Congruence",
+    description: "4 main triangle congruence - SAS, SSS, ASA, and AAS",
+    tags: ["Geometry", "Triangle", "Euclidean", "Congruence"],
+    mediaType: "guide",
+    keywords: ["Geometry", "Triangle", "Euclidean", "Congruence"],
+    read: "2 min read",
+
+    // Paste the published link here, e.g.
+    // https://docs.google.com/document/d/e/2PACX-.../pub
+    docUrl: "https://docs.google.com/document/d/1S1-a81FcJ9CaMdPDX9aKY6eoIi-bhcowXE7p7Ezco5k/edit?tab=t.0"
   },
 
   /* ==========================================================
