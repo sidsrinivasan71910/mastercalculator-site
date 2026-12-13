@@ -280,9 +280,24 @@ service account, uploads the secret, and writes deploy workflows. For a manual
 deploy from this folder:
 
 ```bash
-export PATH="$HOME/.local/node/bin:$PATH"
-firebase deploy --only hosting
+npm run deploy
 ```
+
+## Automatic deploy on every commit
+
+A local git hook deploys the live site after every commit, so changes appear at
+<https://mastercalculator-site.web.app> without any extra step:
+
+```bash
+npm run install-deploy-hook   # one-time setup
+```
+
+- Every `git commit` triggers `firebase deploy --only hosting` in the
+  background; the commit itself is never blocked or slowed.
+- The automated YouTube-sync commits are skipped (that workflow deploys itself).
+- Progress is logged to `.git/firebase-deploy.log`.
+- Turn it off with `rm .git/hooks/post-commit`.
+- A fresh clone needs the one-time setup command again (hooks live in `.git`).
 
 ## Files
 
@@ -293,6 +308,7 @@ js/data.js                  ← hand-written content lives here
 js/videos.generated.js      auto-synced YouTube uploads (do not edit)
 js/main.js                  tabs, search, layouts, previews, practice questions
 scripts/fetch-videos.js     RSS → videos.generated.js
+scripts/install-deploy-hook.sh  auto-deploy after every commit
 scripts/video-overrides.json  optional per-video fixes
 .github/workflows/update-videos.yml  six-hour sync + Firebase deploy
 assets/favicon.svg          neon calculator icon

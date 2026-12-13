@@ -4,7 +4,9 @@
   "private": true,
   "description": "Master Calculator website and YouTube feed automation",
   "scripts": {
-    "update-videos": "node scripts/fetch-videos.js"
+    "update-videos": "node scripts/fetch-videos.js",
+    "deploy": "firebase deploy --only hosting",
+    "install-deploy-hook": "sh scripts/install-deploy-hook.sh"
   },
   "engines": {
     "node": ">=20"
