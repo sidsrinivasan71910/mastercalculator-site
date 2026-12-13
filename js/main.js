@@ -75,6 +75,7 @@
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   var ICON_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.4 7.1V19l-3.2 1.7v-8.6Z"/></svg>';
   var ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  var ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4h4"/><path d="M9 11h6M9 14.5h6M9 18h4"/></svg>';
 
   var MEDIA_LABELS = { guide: "Study Guide", short: "Short", video: "Video" };
 
@@ -563,47 +564,65 @@
 
   /* ---------- readers ---------- */
 
-  function blockMarkup(block) {
-    if (!block || !block.type) return "";
+  function guideTopicsMarkup(item) {
+    var topics = (item.tags || []).filter(Boolean);
+    if (!topics.length) return "";
 
-    if (block.type === "h") return "<h3>" + esc(block.text) + "</h3>";
+    return (
+      '<section class="guide-topics" aria-label="Topics in this guide">' +
+        '<div class="guide-topics-head">' +
+          '<p class="kicker">Inside this guide</p>' +
+          '<span class="mono">' + plural(topics.length, "topic") + "</span>" +
+        "</div>" +
+        '<ul class="guide-topics-list">' +
+          topics.map(function (topic, index) {
+            return '<li><span class="guide-topics-index mono">' + pad2(index + 1) + "</span>" + esc(topic) + "</li>";
+          }).join("") +
+        "</ul>" +
+      "</section>"
+    );
+  }
 
-    if (block.type === "ul") {
-      return (
-        '<ul class="guide-list">' +
-          (block.items || []).map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("") +
-        "</ul>"
-      );
-    }
-
-    if (block.type === "formula") return '<div class="formula">' + esc(block.text) + "</div>";
-
-    if (block.type === "tip") {
-      return '<aside class="guide-tip"><span>Note</span><p>' + esc(block.text) + "</p></aside>";
-    }
-
-    if (block.type === "table") {
-      var head = (block.head || []).map(function (cell) { return "<th>" + esc(cell) + "</th>"; }).join("");
-      var rows = (block.rows || []).map(function (row) {
-        return "<tr>" + row.map(function (cell) { return "<td>" + esc(cell) + "</td>"; }).join("") + "</tr>";
-      }).join("");
-      return '<div class="table-wrap"><table><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
-    }
-
-    return "<p>" + esc(block.text) + "</p>";
+  function guideDocEmptyMarkup() {
+    return (
+      '<section class="doc-preview doc-empty" data-doc-preview>' +
+        '<div class="doc-preview-head">' +
+          '<span class="doc-preview-badge">Google Doc</span>' +
+          '<div class="doc-preview-copy">' +
+            "<strong>Document preview</strong>" +
+            "<span>Full guide coming soon</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="doc-empty-panel">' +
+          '<span class="doc-empty-icon" aria-hidden="true">' + ICON_DOC + "</span>" +
+          '<div class="doc-empty-copy">' +
+            '<p class="kicker">Published Google Doc</p>' +
+            "<h3>The full notes are on the way.</h3>" +
+            "<p>The complete guide will appear here as an embedded Google Doc, ready to read without leaving the page.</p>" +
+          "</div>" +
+        "</div>" +
+      "</section>"
+    );
   }
 
   function readerMarkup(item, next) {
     var kicker = [guideSubjectLabel(item.subject), item.topic].filter(Boolean).join(" · ") || "Study guide";
     var media = MEDIA_LABELS[item.mediaType] || "Study guide";
-    var url = item.docUrl || item.guideUrl || "";
-    var content = (item.content || []).map(blockMarkup).join("");
     var doc = docPreviewMarkup(item);
-    var body = doc && content ? doc + content : doc || content;
-
-    if (!body) {
-      body = '<p class="reader-empty">This guide is still being written. In the meantime, the original notes are linked below.</p>';
-    }
+    var body = doc || guideDocEmptyMarkup();
+    var footer = next || doc
+      ? '<footer class="reader-foot">' +
+          (next
+            ? '<div class="reader-next">' +
+                '<span class="reader-next-label">Read next</span>' +
+                '<button class="reader-next-link" type="button" data-guide-id="' + esc(next.id) + '">' +
+                  esc(next.title) + " " + ICON_ARROW +
+                "</button>" +
+              "</div>"
+            : '<div class="reader-next"></div>') +
+          (doc ? '<span class="reader-note">Google Doc guide</span>' : "") +
+        "</footer>"
+      : "";
 
     return (
       '<header class="reader-head">' +
@@ -616,20 +635,8 @@
           "<span>" + esc(media) + "</span>" +
         "</div>" +
       "</header>" +
-      '<div class="reader-body">' + body + "</div>" +
-      '<footer class="reader-foot">' +
-        (next
-          ? '<div class="reader-next">' +
-              '<span class="reader-next-label">Read next</span>' +
-              '<button class="reader-next-link" type="button" data-guide-id="' + esc(next.id) + '">' +
-                esc(next.title) + " " + ICON_ARROW +
-              "</button>" +
-            "</div>"
-          : '<div class="reader-next"></div>') +
-        (doc || url
-          ? ""
-          : '<span class="reader-note">Document coming soon</span>') +
-      "</footer>"
+      '<div class="reader-body guide-body">' + guideTopicsMarkup(item) + body + "</div>" +
+      footer
     );
   }
 

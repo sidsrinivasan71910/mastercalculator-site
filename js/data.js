@@ -396,7 +396,8 @@ const SHORTS = mergeAuto(videoLibrary("short", [
    5. Paste the published Google Doc link into `docUrl`
       (Google Docs → File → Share → Publish to web → Publish).
    6. The preview and the "Open in new tab" button are automatic.
-      Keep the example `content` or delete it — both work.
+   7. Put the main ideas in `tags` — they appear under
+      "Inside this guide" above the document.
 
    GUIDE FIELDS
    id          unique name, used in links and to remember the selection
@@ -404,10 +405,10 @@ const SHORTS = mergeAuto(videoLibrary("short", [
    topic       sidebar folder name
    title       guide heading
    description one-sentence summary
-   tags        words shown in the search suggestions
+   tags        main topics shown inside the guide
+   keywords    extra words used by search
    read        small meta label under the title
-   docUrl      published Google Doc link (optional but recommended)
-   content     optional article blocks: p, h, ul, formula, tip, table
+   docUrl      published Google Doc link
 */
 
 const GUIDES = [
@@ -421,22 +422,14 @@ const GUIDES = [
     topic: "Algebra",
     title: "Linear equations & slope",
     description: "From “solve for x” to reading a graph, with the two formulas worth keeping in your head.",
-    tags: ["Slope", "Graphing", "Algebra"],
+    tags: ["Solving for x", "Slope", "Graphing", "Linear equations"],
     mediaType: "guide",
     keywords: ["solve for x", "y intercept", "rise over run", "linear graphs", "systems of equations"],
     read: "8 min read",
 
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: "",
-
-    content: [
-      { type: "p", text: "A linear equation is a straight line in disguise. y = mx + b is the whole idea: m is how steep the line is, and b is where it crosses the y-axis." },
-      { type: "h", text: "Solving: undo, in reverse" },
-      { type: "p", text: "Treat the equation as operations applied to x, then undo them in reverse order. For 3x + 5 = 20, subtract 5 from both sides, then divide by 3: x = 5. Substitute it back to check." },
-      { type: "formula", text: "y = mx + b    m = (y₂ − y₁) / (x₂ − x₁)" },
-      { type: "tip", text: "Positive slope climbs left to right, negative slope falls, zero is flat, and a vertical line has an undefined slope." }
-    ]
+    docUrl: ""
   },
 
   /* ==========================================================
@@ -449,27 +442,14 @@ const GUIDES = [
     topic: "Biology",
     title: "Cells & cellular respiration",
     description: "What each organelle does, then how glucose becomes ATP — the basics USABO questions build on.",
-    tags: ["Cells", "Organelles", "ATP", "USABO"],
+    tags: ["Cell organelles", "Glycolysis", "Krebs cycle", "ATP & USABO"],
     mediaType: "guide",
     keywords: ["mitochondria", "glycolysis", "krebs cycle", "electron transport chain", "usabo", "cell biology"],
     read: "8 min read",
 
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: "",
-
-    content: [
-      { type: "p", text: "A cell is a factory with departments. USABO questions usually ask not what an organelle is, but what would fail first if it stopped working." },
-      { type: "h", text: "Organelles to know" },
-      { type: "ul", items: [
-        "Nucleus: stores DNA and runs transcription.",
-        "Ribosome: builds proteins from mRNA.",
-        "Golgi: sorts, modifies and packages proteins.",
-        "Mitochondrion: produces ATP through cellular respiration."
-      ] },
-      { type: "formula", text: "glucose + oxygen → ATP + carbon dioxide + water" },
-      { type: "tip", text: "Without oxygen, glycolysis still runs but the Krebs cycle and electron transport chain stall. That one sentence explains most anaerobic-respiration questions." }
-    ]
+    docUrl: ""
   }
 ];
 

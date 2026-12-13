@@ -131,27 +131,17 @@ link:
   topic: "Algebra",                // sidebar folder
   title: "Linear equations",
   description: "One sentence about the guide.",
-  tags: ["Slope", "Graphing"],
+  tags: ["Solving for x", "Slope", "Graphing"],  // shown above the document
   mediaType: "guide",              // "guide", "short" or "video"
   keywords: ["solve for x", "slope"],
   read: "8 min read",
 
   // File → Share → Publish to web → Publish in Google Docs
-  docUrl: "https://docs.google.com/document/d/e/2PACX-.../pub",
-
-  // Optional. Delete this if the document is the whole guide.
-  content: [
-    { type: "p", text: "Opening paragraph." },
-    { type: "h", text: "A section heading" },
-    { type: "ul", items: ["First point", "Second point"] },
-    { type: "formula", text: "y = mx + b" },
-    { type: "tip", text: "A short takeaway." },
-    { type: "table", head: ["Shape", "Area"], rows: [["Circle", "πr²"]] }
-  ]
+  docUrl: "https://docs.google.com/document/d/e/2PACX-.../pub"
 }
 ```
 
-`docUrl` is optional but recommended. Paste either the normal share link or the
+`docUrl` is where the guide lives. Paste either the normal share link or the
 **published-to-web** link for a Google Doc, Sheet, Slides deck or Drive file.
 Published links are detected automatically:
 
@@ -166,10 +156,10 @@ The reader builds a live preview and adds an **Open in new tab** button. If the
 preview cannot load, a fallback link under it opens the document too. Other
 links (Notion, a PDF, a website) become an external-link card instead.
 
-A guide can use article `content`, a `docUrl`, or both. With both, the document
-preview appears first and the written article follows it. With only `docUrl`,
-the preview is the whole guide body. `guideUrl` is still supported as an alias
-for `docUrl`.
+The `tags` appear as an **“Inside this guide”** list above the document, so the
+pane has structure even before the document loads. If `docUrl` is empty, a
+designed “full guide coming soon” card fills the space until you add it.
+`guideUrl` is still supported as an alias for `docUrl`.
 
 `GUIDE_SUBJECTS` near the top of `data.js` controls the top-level units in the
 sidebar — currently **Math** and **Science**. To add a subject, add one line
