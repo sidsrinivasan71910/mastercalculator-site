@@ -417,15 +417,15 @@ const GUIDES = [
      Replace this block with your first real math guide.
      ========================================================== */
   {
-    id: "example-math-guide",
-    subject: "math",
-    topic: "Algebra",
-    title: "Linear equations & slope",
-    description: "From “solve for x” to reading a graph, with the two formulas worth keeping in your head.",
-    tags: ["Solving for x", "Slope", "Graphing", "Linear equations"],
+    id: "neutralgeometry-axioms",
+    subject: "Geometry",
+    topic: "Neutral Geometry",
+    title: "Axioms of Neutral Geometry",
+    description: "These are the basic axioms, or rules, we use to prove other theorems in neutral geometry.",
+    tags: ["Neutral Geometry", "Axioms", "Euclidean"],
     mediaType: "guide",
-    keywords: ["solve for x", "y intercept", "rise over run", "linear graphs", "systems of equations"],
-    read: "8 min read",
+    keywords: ["Neutral Geometry", "Axioms", "Theorems", "Euclidean"],
+    read: "9 min read",
 
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
