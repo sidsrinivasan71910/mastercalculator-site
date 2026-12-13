@@ -429,7 +429,7 @@ const GUIDES = [
 
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: ""
+    docUrl: "https://docs.google.com/document/d/e/2PACX-1vS4OT1LPiBGB34HimFezA7Bl_6bnbTbrmJ7noAv4_SD3yigKp1qzXbAK4v9-1D1MvZffVpunsRPR72u/pub"
   },
 
   /* ==========================================================
