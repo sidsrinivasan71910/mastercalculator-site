@@ -127,7 +127,7 @@ link:
 ```js
 {
   id: "algebra-1",                 // unique name
-  subject: "math",                 // "math" or "science"
+  subject: "math",                 // "math" or "science" ("Math" works too)
   topic: "Algebra",                // sidebar folder
   title: "Linear equations",
   description: "One sentence about the guide.",
@@ -152,6 +152,21 @@ docUrl: "https://docs.google.com/presentation/d/DECK_ID/edit"
 docUrl: "https://drive.google.com/file/d/FILE_ID/view"
 ```
 
+Both link styles work — use whichever previews better for that document:
+
+- **Share link** (`.../d/DOC_ID/edit`) → previews via Google's `/preview` view.
+  The document needs "Anyone with the link can view" sharing.
+- **Published link** (`.../d/e/2PACX-.../pub`) → previews via Google's embed view.
+
+If neither preview looks right, add an optional `docEmbed` with any embeddable
+URL and the site uses it directly for the preview while `docUrl` stays the
+**Open in new tab** destination:
+
+```js
+docUrl: "https://docs.google.com/document/d/DOC_ID/edit",
+docEmbed: "https://docs.google.com/document/d/DOC_ID/preview"
+```
+
 The reader builds a live preview and adds an **Open in new tab** button. If the
 preview cannot load, a fallback link under it opens the document too. Other
 links (Notion, a PDF, a website) become an external-link card instead.
@@ -163,7 +178,9 @@ designed “full guide coming soon” card fills the space until you add it.
 
 `GUIDE_SUBJECTS` near the top of `data.js` controls the top-level units in the
 sidebar — currently **Math** and **Science**. To add a subject, add one line
-there and use its `id` on a guide.
+there and use its `id` on a guide. Matching ignores case, so `subject: "Math"`
+and `subject: "math"` both land in the Math unit; leaving `subject` blank puts a
+guide under "General".
 
 The sidebar remembers the last guide you opened and whether you collapsed the
 contents panel. On screens narrower than 980 px the sidebar becomes a slide-out

@@ -79,9 +79,23 @@
 
   var MEDIA_LABELS = { guide: "Study Guide", short: "Short", video: "Video" };
 
+  // Matches a guide's `subject` against GUIDE_SUBJECTS by id OR label,
+  // ignoring case and extra spaces — so "Math", "math" and "MATH" all work.
+  function subjectKey(value) {
+    return String(value == null ? "" : value).trim().toLowerCase();
+  }
+
+  function guideSubjectFor(value) {
+    var key = subjectKey(value);
+    if (!key) return null;
+    return guideSubjectOrder.filter(function (subject) {
+      return subjectKey(subject.id) === key || subjectKey(subject.label) === key;
+    })[0] || null;
+  }
+
   function guideSubjectLabel(id) {
-    var found = guideSubjectOrder.filter(function (subject) { return subject.id === id; })[0];
-    return found ? found.label : "";
+    var found = guideSubjectFor(id);
+    return found ? found.label : String(id == null ? "" : id).trim();
   }
 
   /* ---------- documents ---------- */
@@ -96,7 +110,7 @@
 
     var types = [
       {
-        re: /docs\.google\.com\/document\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        re: /docs\.google\.com\/document\/(?:u\/\d+\/)?d\/(?:e\/)?([A-Za-z0-9_-]+)/,
         kind: "Google Doc",
         embed: function (id) {
           return published
@@ -105,7 +119,7 @@
         }
       },
       {
-        re: /docs\.google\.com\/spreadsheets\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        re: /docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/(?:e\/)?([A-Za-z0-9_-]+)/,
         kind: "Google Sheet",
         embed: function (id) {
           return published
@@ -114,7 +128,7 @@
         }
       },
       {
-        re: /docs\.google\.com\/presentation\/d\/(?:e\/)?([A-Za-z0-9_-]+)/,
+        re: /docs\.google\.com\/presentation\/(?:u\/\d+\/)?d\/(?:e\/)?([A-Za-z0-9_-]+)/,
         kind: "Google Slides",
         embed: function (id) {
           return published
@@ -145,25 +159,31 @@
         return {
           kind: types[i].kind,
           embed: types[i].embed(match[1]),
-          open: value
+          open: value,
+          published: published
         };
       }
     }
 
-    return { kind: "Document", embed: "", open: value };
+    // Any other link (Notion, PDF, website) still gets an open button.
+    return { kind: "Document", embed: "", open: value, published: false };
   }
 
   function docPreviewMarkup(item) {
     var url = item.docUrl || item.guideUrl || "";
-    var info = docInfo(url);
-    if (!info) return "";
+    var custom = String(item.docEmbed || "").trim();
+    var info = docInfo(url) || (custom ? { kind: "Google Doc", embed: "", open: url, published: false } : null);
+    if (!info && !custom) return "";
 
-    var isEmbed = !!info.embed;
-    var openUrl = info.open || url;
+    // Optional escape hatch: paste any embeddable URL into `docEmbed`
+    // and it is used as the preview exactly as written.
+    var embed = custom || info.embed;
+    var isEmbed = !!embed;
+    var openUrl = (info && info.open) || url || custom;
 
     var body = isEmbed
       ? '<div class="doc-frame">' +
-          '<iframe src="' + esc(info.embed) + '" title="' + esc("Preview of " + item.title) + '" loading="lazy" allowfullscreen></iframe>' +
+          '<iframe src="' + esc(embed) + '" title="' + esc("Preview of " + item.title) + '" loading="lazy" allowfullscreen></iframe>' +
         "</div>" +
         '<p class="doc-preview-note">Preview not loading? ' +
           '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open the document in a new tab</a>.' +
@@ -173,10 +193,14 @@
     return (
       '<section class="doc-preview' + (isEmbed ? "" : " is-link") + '" data-doc-preview>' +
         '<div class="doc-preview-head">' +
-          '<span class="doc-preview-badge">' + esc(info.kind) + "</span>" +
+          '<span class="doc-preview-badge">' + esc((info && info.kind) || "Google Doc") + "</span>" +
           '<div class="doc-preview-copy">' +
             "<strong>Document preview</strong>" +
-            "<span>" + (isEmbed ? "Published to the web · opens in a new tab" : "External link · opens in a new tab") + "</span>" +
+            "<span>" +
+              (isEmbed
+                ? (info.published ? "Published to the web · opens in a new tab" : "Google share link · opens in a new tab")
+                : "External link · opens in a new tab") +
+            "</span>" +
           "</div>" +
           '<a class="btn btn-primary btn-compact doc-preview-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open in new tab ' + ICON_ARROW + "</a>" +
         "</div>" +
@@ -371,7 +395,8 @@
 
   function guideItemsForSubject(items, subject) {
     return items.filter(function (item) {
-      return item.subject === subject.id;
+      var found = guideSubjectFor(item.subject);
+      return found ? found.id === subject.id : false;
     });
   }
 

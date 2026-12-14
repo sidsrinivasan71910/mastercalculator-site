@@ -390,25 +390,30 @@ const SHORTS = mergeAuto(videoLibrary("short", [
    HOW TO ADD A GUIDE
    1. Copy one of the two example blocks below.
    2. Change `id` to a new unique name.
-   3. Choose `subject`: "math" or "science".
+   3. Choose `subject`: "math" or "science" (capitalised works too).
    4. Set `topic` to the folder name you want in the sidebar.
       Reusing a topic adds to it; a new name creates a new folder.
-   5. Paste the published Google Doc link into `docUrl`
-      (Google Docs → File → Share → Publish to web → Publish).
+   5. Paste a Google Doc link into `docUrl` — either link works:
+        • the normal share link  .../document/d/DOC_ID/edit
+        • the published link     .../document/d/e/2PACX-.../pub
+      If a published doc previews badly, use the share link instead
+      (or vice versa) — the site handles both.
    6. The preview and the "Open in new tab" button are automatic.
    7. Put the main ideas in `tags` — they appear under
       "Inside this guide" above the document.
 
    GUIDE FIELDS
    id          unique name, used in links and to remember the selection
-   subject     id from GUIDE_SUBJECTS above
+   subject     id or label from GUIDE_SUBJECTS above
    topic       sidebar folder name
    title       guide heading
    description one-sentence summary
    tags        main topics shown inside the guide
    keywords    extra words used by search
    read        small meta label under the title
-   docUrl      published Google Doc link
+   docUrl      Google share link OR published link (both work)
+   docEmbed    optional. Paste any embeddable URL to force the preview.
+               Use this only if a doc refuses to preview on its own.
 */
 
 const GUIDES = [
