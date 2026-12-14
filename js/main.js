@@ -204,33 +204,78 @@
     var embed = custom || info.embed;
     var isEmbed = !!embed;
     var openUrl = (info && info.open) || url || custom;
+    var kind = (info && info.kind) || "Google Doc";
+    var source = isEmbed
+      ? (info.published ? "Published to the web · opens in a new tab" : "Google share link · opens in a new tab")
+      : "External link · opens in a new tab";
+
+    var openButton =
+      '<a class="btn btn-primary btn-compact doc-preview-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open in new tab ' + ICON_ARROW + "</a>";
+
+    // The skeleton holds the frame's shape while the document paints, so the
+    // panel never flashes an empty dark box or a blank white rectangle.
+    var skeleton =
+      '<span class="doc-skeleton" aria-hidden="true">' +
+        '<span class="doc-skeleton-bar is-title"></span>' +
+        '<span class="doc-skeleton-bar"></span>' +
+        '<span class="doc-skeleton-bar is-short"></span>' +
+        '<span class="doc-skeleton-bar"></span>' +
+        '<span class="doc-skeleton-bar is-short"></span>' +
+      "</span>";
 
     var body = isEmbed
-      ? '<div class="doc-frame">' +
+      ? '<div class="doc-frame" data-doc-frame>' +
+          skeleton +
           '<iframe src="' + esc(embed) + '" title="' + esc("Preview of " + item.title) + '" loading="lazy" allowfullscreen></iframe>' +
         "</div>" +
-        '<p class="doc-preview-note">Preview not loading? ' +
-          '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open the document in a new tab</a>.' +
+        '<p class="doc-preview-note">' +
+          '<span class="doc-preview-note-icon" aria-hidden="true">' + ICON_DOC + "</span>" +
+          '<span>Preview not loading? <a href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open the document in a new tab</a>.</span>' +
         "</p>"
-      : "";
+      : '<div class="doc-link-panel">' +
+          '<span class="doc-link-icon" aria-hidden="true">' + ICON_DOC + "</span>" +
+          '<div class="doc-link-copy">' +
+            "<strong>" + esc(kind) + " preview opens in a new tab</strong>" +
+            "<p>This link can't be framed inside the page, so the full document opens in its own tab.</p>" +
+          "</div>" +
+          openButton +
+        "</div>";
 
     return (
       '<section class="doc-preview' + (isEmbed ? "" : " is-link") + '" data-doc-preview>' +
         '<div class="doc-preview-head">' +
-          '<span class="doc-preview-badge">' + esc((info && info.kind) || "Google Doc") + "</span>" +
+          '<span class="doc-preview-badge">' + esc(kind) + "</span>" +
           '<div class="doc-preview-copy">' +
-            "<strong>Document preview</strong>" +
-            "<span>" +
-              (isEmbed
-                ? (info.published ? "Published to the web · opens in a new tab" : "Google share link · opens in a new tab")
-                : "External link · opens in a new tab") +
-            "</span>" +
+            "<strong>" + (isEmbed ? "Document preview" : "Document link") + "</strong>" +
+            "<span>" + source + "</span>" +
           "</div>" +
-          '<a class="btn btn-primary btn-compact doc-preview-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer">Open in new tab ' + ICON_ARROW + "</a>" +
+          (isEmbed ? openButton : "") +
         "</div>" +
         body +
       "</section>"
     );
+  }
+
+  // Iframe previews paint white for a moment. Keep the skeleton over the
+  // frame until the document reports it has loaded (or a timeout passes),
+  // then fade it out so the panel settles without a flash.
+  function wireDocPreview(root) {
+    var frame = root.querySelector("[data-doc-frame]");
+    var iframe = frame && frame.querySelector("iframe");
+    if (!frame || !iframe) return;
+
+    var settled = false;
+    frame.classList.add("is-loading");
+
+    function settle() {
+      if (settled) return;
+      settled = true;
+      frame.classList.remove("is-loading");
+      frame.classList.add("is-ready");
+    }
+
+    iframe.addEventListener("load", settle);
+    window.setTimeout(settle, 7000);
   }
 
   /* ---------- site links, year and theme ---------- */
@@ -676,7 +721,9 @@
         "</div>" +
         '<ul class="guide-topics-list">' +
           topics.map(function (topic, index) {
-            return '<li class="' + toneFor(topic) + '"><span class="guide-topics-index mono">' + pad2(index + 1) + "</span>" + esc(topic) + "</li>";
+            // Cycle tones by position so a guide's chips read as an ordered
+            // set instead of three near-identical colours in a row.
+            return '<li class="tag-tone-' + ((index % 5) + 1) + '"><span class="guide-topics-index mono">' + pad2(index + 1) + "</span>" + esc(topic) + "</li>";
           }).join("") +
         "</ul>" +
       "</section>"
@@ -696,7 +743,7 @@
         '<div class="doc-empty-panel">' +
           '<span class="doc-empty-icon" aria-hidden="true">' + ICON_DOC + "</span>" +
           '<div class="doc-empty-copy">' +
-            '<p class="kicker">Published Google Doc</p>' +
+            '<p class="kicker">In progress</p>' +
             "<h3>The full notes are on the way.</h3>" +
             "<p>The complete guide will appear here as an embedded Google Doc, ready to read without leaving the page.</p>" +
           "</div>" +
@@ -720,7 +767,7 @@
                 "</button>" +
               "</div>"
             : '<div class="reader-next"></div>') +
-          (doc ? '<span class="reader-note">Google Doc guide</span>' : "") +
+          (doc ? '<span class="reader-note">Document guide</span>' : "") +
         "</footer>"
       : "";
 
@@ -1033,6 +1080,7 @@
       reader.innerHTML = mode === "guide"
         ? readerMarkup(item, nextFor(item))
         : videoReaderMarkup(item, nextFor(item));
+      wireDocPreview(reader);
 
       sidebar.querySelectorAll("[data-" + prefix + "-id]").forEach(function (button) {
         button.setAttribute("aria-current", button.getAttribute("data-" + prefix + "-id") === id ? "true" : "false");
