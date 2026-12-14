@@ -388,24 +388,30 @@ const SHORTS = mergeAuto(videoLibrary("short", [
 
 /* ---------- study guides ----------
    HOW TO ADD A GUIDE
-   1. Copy one of the two example blocks below.
+   1. Copy one of the guide blocks below.
    2. Change `id` to a new unique name.
    3. Choose `subject`: "math" or "science" (capitalised works too).
-   4. Set `topic` to the folder name you want in the sidebar.
-      Reusing a topic adds to it; a new name creates a new folder.
-   5. Paste a Google Doc link into `docUrl` — either link works:
+   4. Set `topic` to the folder name you want in the sidebar:
+      Math → Algebra, Science → Biology, etc.
+   5. Set `section` for the folder inside the topic:
+      Science → Biology → Chemistry of Life.
+      Reuse an existing name to add to that folder; a new name creates
+      a new folder. Leave `section` out to put a guide directly in the topic.
+   6. Paste a Google Doc link into `docUrl` — either link works:
         • the normal share link  .../document/d/DOC_ID/edit
         • the published link     .../document/d/e/2PACX-.../pub
       If a published doc previews badly, use the share link instead
       (or vice versa) — the site handles both.
-   6. The preview and the "Open in new tab" button are automatic.
-   7. Put the main ideas in `tags` — they appear under
+   7. The preview and the "Open in new tab" button are automatic.
+   8. Put the main ideas in `tags` — they appear under
       "Inside this guide" above the document.
 
    GUIDE FIELDS
    id          unique name, used in links and to remember the selection
    subject     id or label from GUIDE_SUBJECTS above
-   topic       sidebar folder name
+   topic       sidebar top folder (e.g. Biology)
+   section     sidebar sub-folder inside the topic (e.g. Chemistry of Life)
+               optional — omit it to show the guide directly under the topic
    title       guide heading
    description one-sentence summary
    tags        main topics shown inside the guide
@@ -425,6 +431,7 @@ const GUIDES = [
     id: "neutralgeometry-axioms",
     subject: "Math",
     topic: "Neutral Geometry",
+    section: "Axioms & Theorems",
     title: "Axioms of Neutral Geometry",
     description: "These are the basic axioms, or rules, we use to prove other theorems in neutral geometry.",
     tags: ["Neutral Geometry", "Axioms", "Euclidean"],
@@ -440,6 +447,7 @@ const GUIDES = [
     id: "geometry-trianglecong",
     subject: "Math",
     topic: "Geometry",
+    section: "Congruence",
     title: "Triangle Congruence",
     description: "4 main triangle congruence - SAS, SSS, ASA, and AAS",
     tags: ["Geometry", "Triangle", "Euclidean", "Congruence"],
@@ -460,6 +468,7 @@ const GUIDES = [
     id: "example-science-guide",
     subject: "science",
     topic: "Biology",
+    section: "Chemistry of Life",
     title: "Cells & cellular respiration",
     description: "What each organelle does, then how glucose becomes ATP — the basics USABO questions build on.",
     tags: ["Cell organelles", "Glycolysis", "Krebs cycle", "ATP & USABO"],

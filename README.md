@@ -113,12 +113,26 @@ is saved. Every video in `data.js` has a commented template to copy.
 
 ### Add a study guide
 
-The Study Guides tab is a two-column reader. The left sidebar lists **subjects
-→ topics → guides**; selecting a guide renders it in the pane on the right.
+The Study Guides tab is a two-column reader. The left sidebar lists
+**subjects → topics → sections → guides**; selecting a guide renders it in the
+pane on the right. For example:
 
-A guide is one object in `GUIDES`. Its `topic` is the folder name in the
-sidebar — reuse an existing topic to add another guide to it, or type a new
-name and the topic appears automatically.
+```
+Science
+└─ Biology
+   └─ Chemistry of Life
+      └─ Cells & cellular respiration
+```
+
+A guide is one object in `GUIDES`. Both folder levels come from the guide
+itself, so there is no separate registry to update:
+
+- `topic` is the top folder (Biology, Geometry, …)
+- `section` is the folder inside it (Chemistry of Life, Congruence, …)
+
+Reuse an existing name to add to that folder, or type a new name and the folder
+appears automatically. Leave `section` out and the guide sits directly under its
+topic.
 
 There are two example guides in `js/data.js` (one Math, one Science). Copy one,
 change the `id`, `subject`, `topic` and `title`, then paste in your document
@@ -128,7 +142,8 @@ link:
 {
   id: "algebra-1",                 // unique name
   subject: "math",                 // "math" or "science" ("Math" works too)
-  topic: "Algebra",                // sidebar folder
+  topic: "Algebra",                // sidebar top folder
+  section: "Solving equations",    // folder inside the topic (optional)
   title: "Linear equations",
   description: "One sentence about the guide.",
   tags: ["Solving for x", "Slope", "Graphing"],  // shown above the document

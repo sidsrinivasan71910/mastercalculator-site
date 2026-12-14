@@ -407,20 +407,37 @@
       var subjectItems = guideItemsForSubject(items, subject);
       if (!subjectItems.length) return null;
 
-      // Topics are built from the `topic` labels on the guides, so a
-      // new topic appears automatically when you add a guide with a
-      // new topic name. Guides keep the order they have in data.js.
+      // Topics come from `topic`; sections inside a topic come from
+      // `section`. Both are discovered from the guides themselves, so
+      // adding a guide with a new name creates the folder automatically.
+      // Guides without a `section` sit directly under their topic.
       var topics = [];
       var byTopic = {};
 
       subjectItems.forEach(function (item) {
-        var name = item.topic || "General";
-        if (!byTopic[name]) {
-          byTopic[name] = { key: name, title: name, count: 0, items: [] };
-          topics.push(byTopic[name]);
+        var topicName = item.topic || "General";
+        var sectionName = String(item.section || item.subtopic || "").trim();
+
+        if (!byTopic[topicName]) {
+          byTopic[topicName] = { key: topicName, title: topicName, count: 0, sections: [], bySection: {} };
+          topics.push(byTopic[topicName]);
         }
-        byTopic[name].count += 1;
-        byTopic[name].items.push({ id: item.id, title: item.title, meta: shortRead(item.read) });
+
+        var topic = byTopic[topicName];
+        if (!topic.bySection[sectionName]) {
+          topic.bySection[sectionName] = {
+            key: sectionName || "general",
+            title: sectionName,
+            count: 0,
+            items: []
+          };
+          topic.sections.push(topic.bySection[sectionName]);
+        }
+
+        var section = topic.bySection[sectionName];
+        topic.count += 1;
+        section.count += 1;
+        section.items.push({ id: item.id, title: item.title, meta: shortRead(item.read) });
       });
 
       return {
@@ -463,8 +480,49 @@
       var unitId = tab.id + "-unit-" + unit.key;
       var open = index === 0;
 
+      function lessonMarkup(item) {
+        return (
+          '<button class="guide-lesson" type="button" data-' + prefix + '-id="' + esc(item.id) + '" aria-current="false">' +
+            '<span class="guide-lesson-title">' + esc(item.title) + "</span>" +
+            '<span class="guide-lesson-read">' + esc(item.meta) + "</span>" +
+          "</button>"
+        );
+      }
+
       var chapters = unit.chapters.map(function (chapter) {
         var listId = tab.id + "-chapter-" + unit.key + "-" + chapter.key;
+        var sections = chapter.sections;
+        var body;
+
+        if (!sections) {
+          // Video tabs have no section level: topic -> videos.
+          body = (chapter.items || []).map(lessonMarkup).join("");
+        } else if (sections.length === 1 && !sections[0].title) {
+          // A topic with one unlabelled section (guides with no `section`)
+          // renders as a flat list, exactly like before.
+          body = sections[0].items.map(lessonMarkup).join("");
+        } else {
+          body = sections.map(function (section, sectionIndex) {
+              if (!section.title) {
+                return section.items.map(lessonMarkup).join("");
+              }
+
+              var sectionId = listId + "-s" + sectionIndex;
+
+              return (
+                '<div class="guide-section" data-' + prefix + '-section>' +
+                  '<button class="guide-section-toggle" type="button" data-' + prefix + '-section-toggle aria-expanded="true" aria-controls="' + esc(sectionId) + '">' +
+                    '<span class="guide-section-title">' + esc(section.title) + "</span>" +
+                    '<span class="guide-section-count">' + section.count + "</span>" +
+                    ICON_CHEVRON +
+                  "</button>" +
+                  '<div class="guide-section-list" id="' + esc(sectionId) + '" data-' + prefix + '-section-list>' +
+                    section.items.map(lessonMarkup).join("") +
+                  "</div>" +
+                "</div>"
+              );
+            }).join("");
+        }
 
         return (
           '<div class="guide-chapter" data-' + prefix + '-chapter>' +
@@ -474,14 +532,7 @@
               ICON_CHEVRON +
             "</button>" +
             '<div class="guide-chapter-list" id="' + esc(listId) + '" data-' + prefix + '-chapter-list>' +
-              chapter.items.map(function (item) {
-                return (
-                  '<button class="guide-lesson" type="button" data-' + prefix + '-id="' + esc(item.id) + '" aria-current="false">' +
-                    '<span class="guide-lesson-title">' + esc(item.title) + "</span>" +
-                    '<span class="guide-lesson-read">' + esc(item.meta) + "</span>" +
-                  "</button>"
-                );
-              }).join("") +
+              body +
             "</div>" +
           "</div>"
         );
@@ -631,7 +682,7 @@
   }
 
   function readerMarkup(item, next) {
-    var kicker = [guideSubjectLabel(item.subject), item.topic].filter(Boolean).join(" · ") || "Study guide";
+    var kicker = [guideSubjectLabel(item.subject), item.topic, item.section].filter(Boolean).join(" · ") || "Study guide";
     var media = MEDIA_LABELS[item.mediaType] || "Study guide";
     var doc = docPreviewMarkup(item);
     var body = doc || guideDocEmptyMarkup();
@@ -853,7 +904,7 @@
   /* ---------- filtering + searching a library ---------- */
 
   function searchText(item) {
-    var parts = [item.title, item.description, item.topic, item.subject, item.kind, item.duration, item.glyph];
+    var parts = [item.title, item.description, item.topic, item.section, item.subject, item.kind, item.duration, item.glyph];
     var subject = guideSubjectLabel(item.subject);
 
     if (subject) parts.push(subject);
@@ -918,8 +969,17 @@
     function openChapter(chapter) {
       if (!chapter) return;
       chapter.classList.remove("is-collapsed");
-      var button = chapter.querySelector("[data-" + prefix + "-chapter-toggle]");
-      var body = chapter.querySelector("[data-" + prefix + "-chapter-list]");
+      var button = chapter.querySelector(":scope > [data-" + prefix + "-chapter-toggle]");
+      var body = chapter.querySelector(":scope > [data-" + prefix + "-chapter-list]");
+      if (button) button.setAttribute("aria-expanded", "true");
+      if (body) body.hidden = false;
+    }
+
+    function openSection(section) {
+      if (!section) return;
+      section.classList.remove("is-collapsed");
+      var button = section.querySelector("[data-" + prefix + "-section-toggle]");
+      var body = section.querySelector("[data-" + prefix + "-section-list]");
       if (button) button.setAttribute("aria-expanded", "true");
       if (body) body.hidden = false;
     }
@@ -927,6 +987,7 @@
     function ensureVisible(id) {
       var lesson = sidebar.querySelector('[data-' + prefix + '-id="' + id + '"]');
       if (!lesson) return;
+      openSection(lesson.closest("[data-" + prefix + "-section]"));
       openChapter(lesson.closest("[data-" + prefix + "-chapter]"));
       openUnit(lesson.closest("[data-" + prefix + "-unit]"));
     }
@@ -983,6 +1044,17 @@
               chapterVisible = true;
               matches += 1;
             }
+          });
+
+          chapter.querySelectorAll("[data-" + prefix + "-section]").forEach(function (section) {
+            var sectionVisible = false;
+
+            section.querySelectorAll("[data-" + prefix + "-id]").forEach(function (button) {
+              if (!button.hidden) sectionVisible = true;
+            });
+
+            section.hidden = !sectionVisible;
+            if (q && sectionVisible) openSection(section);
           });
 
           chapter.hidden = !chapterVisible;
@@ -1059,6 +1131,17 @@
         unitToggle.setAttribute("aria-expanded", unitOpen ? "false" : "true");
         if (unit) unit.classList.toggle("is-collapsed", unitOpen);
         if (unitBody) unitBody.hidden = unitOpen;
+        return;
+      }
+
+      var sectionToggle = event.target.closest("[data-" + prefix + "-section-toggle]");
+      if (sectionToggle) {
+        var section = sectionToggle.closest("[data-" + prefix + "-section]");
+        var sectionBody = section ? section.querySelector("[data-" + prefix + "-section-list]") : null;
+        var sectionOpen = sectionToggle.getAttribute("aria-expanded") !== "false";
+        sectionToggle.setAttribute("aria-expanded", sectionOpen ? "false" : "true");
+        if (section) section.classList.toggle("is-collapsed", sectionOpen);
+        if (sectionBody) sectionBody.hidden = sectionOpen;
         return;
       }
 
