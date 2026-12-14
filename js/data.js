@@ -487,10 +487,10 @@ const TABS = [
     id: "home",
     label: "Home",
     type: "home",
-    eyebrow: "BCA student at AMST · math & science",
+    eyebrow: "Student-built · math & science",
     name: "Master Calculator",
     paragraphs: [
-      "I'm a BCA student at AMST building free math and science resources — short lessons, clear notes, and visuals for the ideas school rushes past."
+      "I build free math and science resources for students like me — short lessons, clear notes, and visuals for the ideas school rushes past."
     ]
   },
   {
