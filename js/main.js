@@ -21,6 +21,7 @@
   var panels = [];
   var itemIndex = {};
   var videoSelectors = {};
+  var guideSelectors = {};
   var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- helpers ---------- */
@@ -321,6 +322,479 @@
 
   /* ---------- home ---------- */
 
+  // Small interactive plot: three functions from the notebook, sampled
+  // in maths space and mapped into one SVG viewBox.
+  var PLOT = { left: 30, right: 308, top: 14, bottom: 176 };
+
+  var CURVES = [
+    {
+      key: "quadratic",
+      short: "Quadratic",
+      label: "x² − 2x − 3",
+      fn: function (x) { return x * x - 2 * x - 3; },
+      domain: [-3.4, 5.4],
+      range: [-6.5, 10],
+      xStep: 2,
+      yStep: 5,
+      roots: [-1, 3],
+      rootLabels: ["−1", "3"],
+      caption: "roots",
+      answer: "x = −1 and 3",
+      note: "vertex at (1, −4)"
+    },
+    {
+      key: "sine",
+      short: "Sine",
+      label: "sin x",
+      fn: Math.sin,
+      domain: [-2 * Math.PI, 2 * Math.PI],
+      range: [-1.9, 1.9],
+      xStep: Math.PI,
+      yStep: 1,
+      roots: [-2 * Math.PI, -Math.PI, 0, Math.PI, 2 * Math.PI],
+      rootLabels: ["−2π", "−π", "0", "π", "2π"],
+      caption: "period",
+      answer: "2π ≈ 6.28",
+      note: "amplitude 1"
+    },
+    {
+      key: "linear",
+      short: "Linear",
+      label: "2x − 3",
+      fn: function (x) { return 2 * x - 3; },
+      domain: [-4.2, 5.2],
+      range: [-12, 8],
+      xStep: 2,
+      yStep: 4,
+      roots: [1.5],
+      rootLabels: ["1.5"],
+      caption: "slope",
+      answer: "m = 2",
+      note: "x-intercept 1.5"
+    }
+  ];
+
+  function plotMapX(x, curve) {
+    return PLOT.left + ((x - curve.domain[0]) / (curve.domain[1] - curve.domain[0])) * (PLOT.right - PLOT.left);
+  }
+
+  function plotMapY(y, curve) {
+    return PLOT.bottom - ((y - curve.range[0]) / (curve.range[1] - curve.range[0])) * (PLOT.bottom - PLOT.top);
+  }
+
+  function plotPath(curve) {
+    var d = "";
+    var steps = 180;
+    for (var i = 0; i <= steps; i += 1) {
+      var x = curve.domain[0] + ((curve.domain[1] - curve.domain[0]) * i) / steps;
+      var y = curve.fn(x);
+      if (!isFinite(y)) continue;
+      d += (d ? " L" : "M") + plotMapX(x, curve).toFixed(1) + " " + plotMapY(y, curve).toFixed(1);
+    }
+    return d;
+  }
+
+  function plotGrid(curve) {
+    var grid = "";
+    var axis = "";
+    var x = Math.ceil(curve.domain[0] / curve.xStep) * curve.xStep;
+    for (; x <= curve.domain[1] + 1e-9; x += curve.xStep) {
+      if (Math.abs(x) < 1e-9) continue;
+      var px = plotMapX(x, curve).toFixed(1);
+      grid += '<line x1="' + px + '" y1="' + PLOT.top + '" x2="' + px + '" y2="' + PLOT.bottom + '"/>';
+    }
+    var y = Math.ceil(curve.range[0] / curve.yStep) * curve.yStep;
+    for (; y <= curve.range[1] + 1e-9; y += curve.yStep) {
+      if (Math.abs(y) < 1e-9) continue;
+      var py = plotMapY(y, curve).toFixed(1);
+      grid += '<line x1="' + PLOT.left + '" y1="' + py + '" x2="' + PLOT.right + '" y2="' + py + '"/>';
+    }
+    if (curve.domain[0] < 0 && curve.domain[1] > 0) {
+      var ax = plotMapX(0, curve).toFixed(1);
+      axis += '<line x1="' + ax + '" y1="' + PLOT.top + '" x2="' + ax + '" y2="' + PLOT.bottom + '"/>';
+    }
+    if (curve.range[0] < 0 && curve.range[1] > 0) {
+      var ay = plotMapY(0, curve).toFixed(1);
+      axis += '<line x1="' + PLOT.left + '" y1="' + ay + '" x2="' + PLOT.right + '" y2="' + ay + '"/>';
+    }
+    return { grid: grid, axis: axis };
+  }
+
+  function plotRoots(curve) {
+    var zeroY = plotMapY(0, curve);
+    var labelY = Math.min(PLOT.bottom - 4, Math.max(PLOT.top + 12, zeroY + 15));
+    return curve.roots.map(function (root, index) {
+      var px = plotMapX(root, curve).toFixed(1);
+      return '<circle class="plot-root" cx="' + px + '" cy="' + zeroY.toFixed(1) + '" r="4"/>' +
+        '<text class="plot-label" x="' + px + '" y="' + labelY.toFixed(1) + '" text-anchor="middle">' + curve.rootLabels[index] + "</text>";
+    }).join("");
+  }
+
+  function graphLabMarkup() {
+    var curve = CURVES[0];
+    var grid = plotGrid(curve);
+
+    return (
+      '<figure class="hero-figure graph-lab" data-graph-lab>' +
+        '<div class="plot-card">' +
+          '<div class="lab-top">' +
+            '<span class="lab-kicker mono"><span class="lab-dot" aria-hidden="true"></span>interactive plot</span>' +
+            '<span class="lab-hint mono">move across the graph</span>' +
+          "</div>" +
+          '<div class="lab-bar">' +
+            '<span class="plot-eq mono" data-plot-eq>y = ' + curve.label + "</span>" +
+            '<div class="lab-switch" role="group" aria-label="Choose a function">' +
+              CURVES.map(function (entry, index) {
+                return '<button class="lab-curve" type="button" data-curve="' + entry.key + '" aria-pressed="' + (index === 0 ? "true" : "false") + '">' + entry.short + "</button>";
+              }).join("") +
+            "</div>" +
+          "</div>" +
+          '<div class="plot-stage">' +
+            '<svg class="plot" viewBox="0 0 320 192" role="img" aria-label="Interactive graph of y = ' + curve.label + '">' +
+              '<g class="plot-grid" data-plot-grid>' + grid.grid + "</g>" +
+              '<g class="plot-axis" data-plot-axis>' + grid.axis + "</g>" +
+              '<path class="plot-curve" data-plot-curve pathLength="1" d="' + plotPath(curve) + '"/>' +
+              '<g class="plot-roots" data-plot-roots>' + plotRoots(curve) + "</g>" +
+              '<g class="plot-cursor" data-plot-cursor aria-hidden="true">' +
+                '<line class="plot-cursor-line" x1="0" y1="' + PLOT.top + '" x2="0" y2="' + PLOT.bottom + '"/>' +
+                '<circle class="plot-cursor-dot" cx="0" cy="0" r="4.6"/>' +
+              "</g>" +
+            "</svg>" +
+            '<div class="plot-readout mono">' +
+              '<span class="plot-readout-value" data-readout-x>x —</span>' +
+              '<span class="plot-readout-value" data-readout-y>y —</span>' +
+            "</div>" +
+          "</div>" +
+          '<div class="plot-foot">' +
+            '<span class="mono"><span class="plot-foot-dot" aria-hidden="true"></span><span data-curve-caption>' + curve.caption + "</span></span>" +
+            '<span class="mono plot-answer" data-curve-answer>' + curve.answer + "</span>" +
+          "</div>" +
+          '<div class="lab-foot">' +
+            '<span class="mono" data-curve-note>' + curve.note + "</span>" +
+            '<button class="lab-link" type="button" data-goto="lessons">see it in a lesson ' + ICON_ARROW + "</button>" +
+          "</div>" +
+        "</div>" +
+      "</figure>"
+    );
+  }
+
+  function wireGraphLab(scope) {
+    var lab = scope.querySelector("[data-graph-lab]");
+    if (!lab) return;
+
+    var svg = lab.querySelector(".plot");
+    var path = lab.querySelector("[data-plot-curve]");
+    var gridEl = lab.querySelector("[data-plot-grid]");
+    var axisEl = lab.querySelector("[data-plot-axis]");
+    var rootsEl = lab.querySelector("[data-plot-roots]");
+    var cursor = lab.querySelector("[data-plot-cursor]");
+    var cursorLine = lab.querySelector(".plot-cursor-line");
+    var cursorDot = lab.querySelector(".plot-cursor-dot");
+    var eqEl = lab.querySelector("[data-plot-eq]");
+    var captionEl = lab.querySelector("[data-curve-caption]");
+    var answerEl = lab.querySelector("[data-curve-answer]");
+    var noteEl = lab.querySelector("[data-curve-note]");
+    var readX = lab.querySelector("[data-readout-x]");
+    var readY = lab.querySelector("[data-readout-y]");
+    var buttons = Array.prototype.slice.call(lab.querySelectorAll("[data-curve]"));
+    var current = CURVES[0];
+    var rect = null;
+    var frame = 0;
+    var lastEvent = null;
+    var hideTimer = 0;
+
+    function fmt(n) {
+      var v = Math.abs(n) < 0.005 ? 0 : n;
+      return v.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1").replace("-", "−");
+    }
+
+    function hideCursor() {
+      cursor.classList.remove("is-on");
+      lab.classList.remove("is-live");
+      readX.textContent = "x —";
+      readY.textContent = "y —";
+    }
+
+    function setCurve(curve) {
+      current = curve;
+      buttons.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-curve") === curve.key ? "true" : "false");
+      });
+
+      var grid = plotGrid(curve);
+      gridEl.innerHTML = grid.grid;
+      axisEl.innerHTML = grid.axis;
+      rootsEl.innerHTML = plotRoots(curve);
+      path.setAttribute("d", plotPath(curve));
+      eqEl.textContent = "y = " + curve.label;
+      captionEl.textContent = curve.caption;
+      answerEl.textContent = curve.answer;
+      noteEl.textContent = curve.note;
+      svg.setAttribute("aria-label", "Interactive graph of y = " + curve.label);
+      hideCursor();
+
+      if (path.animate && !prefersReduced) {
+        path.animate(
+          [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+          { duration: 520, easing: "cubic-bezier(0.65, 0, 0.35, 1)" }
+        );
+      }
+    }
+
+    function readAt(event) {
+      if (!rect) rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      var px = ((event.clientX - rect.left) / rect.width) * 320;
+      var t = (px - PLOT.left) / (PLOT.right - PLOT.left);
+      if (t < -0.01 || t > 1.01) { hideCursor(); return; }
+      t = Math.max(0, Math.min(1, t));
+
+      var x = current.domain[0] + t * (current.domain[1] - current.domain[0]);
+      var y = current.fn(x);
+      var py = plotMapY(y, current);
+      var clamped = Math.max(PLOT.top, Math.min(PLOT.bottom, py));
+
+      cursorLine.setAttribute("x1", px.toFixed(1));
+      cursorLine.setAttribute("x2", px.toFixed(1));
+      cursorDot.setAttribute("cx", px.toFixed(1));
+      cursorDot.setAttribute("cy", clamped.toFixed(1));
+      cursorDot.style.opacity = py < PLOT.top - 3 || py > PLOT.bottom + 3 ? "0" : "1";
+      cursor.classList.add("is-on");
+      lab.classList.add("is-live");
+
+      readX.textContent = "x = " + fmt(x);
+      readY.textContent = "y = " + (py < PLOT.top - 3 || py > PLOT.bottom + 3 ? "off chart" : fmt(y));
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var next = CURVES.filter(function (entry) { return entry.key === button.getAttribute("data-curve"); })[0];
+        if (next && next !== current) setCurve(next);
+      });
+    });
+
+    svg.addEventListener("pointerenter", function () {
+      rect = svg.getBoundingClientRect();
+    });
+
+    svg.addEventListener("pointermove", function (event) {
+      lastEvent = event;
+      if (frame) return;
+      frame = window.requestAnimationFrame(function () {
+        frame = 0;
+        if (lastEvent) readAt(lastEvent);
+      });
+    });
+
+    svg.addEventListener("pointerdown", function (event) {
+      rect = svg.getBoundingClientRect();
+      readAt(event);
+    });
+
+    function scheduleHide() {
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(hideCursor, 1600);
+    }
+
+    svg.addEventListener("pointerup", function (event) {
+      if (event.pointerType === "touch") scheduleHide();
+    });
+
+    svg.addEventListener("pointerleave", function () {
+      hideCursor();
+    });
+
+    window.addEventListener("resize", function () { rect = null; });
+  }
+
+  /* ---------- spotlight ---------- */
+
+  function tabById(id) {
+    return tabsData.filter(function (tab) { return tab.id === id; })[0] || null;
+  }
+
+  function pickItem(tab, preferDoc) {
+    var items = ((tab && tab.items) || []).slice();
+    if (preferDoc) {
+      var documented = items.filter(function (item) { return !!item.docUrl; });
+      if (documented.length) items = documented;
+    }
+    if (!items.length) return null;
+    // Hand-written entries have no videoId; auto-imported titles are often
+    // long and hashtag-heavy, so they make a poor spotlight pick.
+    var curated = items.filter(function (item) { return !item.videoId; });
+    var pool = curated.length ? curated : items;
+    var popular = pool.filter(function (item) { return item.popular; });
+    return popular.length ? popular[0] : pool[pool.length - 1];
+  }
+
+  function spotTopic(item) {
+    return item.topic || item.subject || "General";
+  }
+
+  function videoSpot(item, kind) {
+    var shorts = kind === "short";
+    var tab = shorts ? "shorts" : "lessons";
+    var topic = spotTopic(item);
+    var generic = shorts ? "shorts" : "lessons";
+    var label = (shorts ? "Latest short" : "Lesson pick") +
+      (topic && topic.toLowerCase() !== generic ? " · " + esc(topic) : "");
+    var action = shorts ? "Watch the short" : "Watch the lesson";
+    var fallback = (item.tags || []).slice(0, 3).join(" · ") || "Short and visual — made to make the idea click.";
+
+    return (
+      '<article class="spot-card spot-video">' +
+        '<div class="spot-media tone-' + (item.tone || 1) + '">' +
+          '<span class="spot-glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
+          '<span class="spot-media-play" aria-hidden="true">' + ICON_PLAY + "</span>" +
+          '<span class="spot-duration mono">' + esc(item.duration || "") + "</span>" +
+        "</div>" +
+        '<div class="spot-copy">' +
+          '<p class="spot-label mono">' + label + "</p>" +
+          '<h3 class="spot-title">' + esc(item.title) + "</h3>" +
+          '<p class="spot-text">' + esc(item.description || fallback) + "</p>" +
+          '<div class="spot-actions">' +
+            '<button class="spot-link" type="button" data-item-id="' + esc(item.id) + '">' + action + " " + ICON_ARROW + "</button>" +
+            '<button class="spot-sub" type="button" data-goto="' + tab + '">All ' + (shorts ? "shorts" : "lessons") + " " + ICON_ARROW + "</button>" +
+          "</div>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function guideSpot(guide) {
+    var label = "Study guide · " + esc(guide.topic || guide.subject || "Notes");
+    var meta = [guide.read, "Free document"].filter(Boolean).join(" · ");
+
+    return (
+      '<article class="spot-card spot-guide">' +
+        '<div class="spot-media is-doc">' +
+          '<span class="spot-doc-icon" aria-hidden="true">' + ICON_DOC + "</span>" +
+          '<span class="spot-doc-note mono">' + esc(guide.section || "Document") + "</span>" +
+        "</div>" +
+        '<div class="spot-copy">' +
+          '<p class="spot-label mono">' + label + "</p>" +
+          '<h3 class="spot-title">' + esc(guide.title) + "</h3>" +
+          '<p class="spot-text">' + esc(guide.description || "Open the notes and read it the night before.") + "</p>" +
+          '<div class="spot-actions">' +
+            '<button class="spot-link" type="button" data-guide-jump="' + esc(guide.id) + '">Open the guide ' + ICON_ARROW + "</button>" +
+            '<button class="spot-sub" type="button" data-goto="study-guides">All guides ' + ICON_ARROW + "</button>" +
+          "</div>" +
+          '<p class="spot-meta mono">' + esc(meta) + "</p>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function conceptSpot() {
+    return (
+      '<article class="spot-card spot-concept">' +
+        '<div class="spot-copy">' +
+          '<p class="spot-label mono">Concept · Quadratics</p>' +
+          '<h3 class="spot-title">A parabola is just a map of every square.</h3>' +
+          '<p class="spot-text">x² grows slowly near zero and fast once it passes 1. The −2x term slides the whole curve right, which is why the same shape turns up in projectiles, bridges and basketball arcs.</p>' +
+          '<div class="spot-actions">' +
+            '<button class="spot-link" type="button" data-goto="lessons">Find a lesson ' + ICON_ARROW + "</button>" +
+            '<button class="spot-sub" type="button" data-goto="study-guides">Read the notes ' + ICON_ARROW + "</button>" +
+          "</div>" +
+        "</div>" +
+        '<div class="spot-note" aria-hidden="true">' +
+          '<span class="spot-note-kicker mono">notebook</span>' +
+          '<span class="spot-formula mono">y = x² − 2x − 3</span>' +
+          '<span class="spot-formula mono">= (x − 1)² − 4</span>' +
+          '<span class="spot-note-foot mono">vertex · (1, −4)</span>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function spotlightMarkup() {
+    var views = [{ id: "concept", label: "Concept", html: conceptSpot() }];
+    var shortPick = pickItem(tabById("shorts"));
+    var lessonPick = pickItem(tabById("lessons"));
+    var guidePick = pickItem(tabById("study-guides"), true);
+
+    if (shortPick) views.push({ id: "short", label: "Short", html: videoSpot(shortPick, "short") });
+    if (lessonPick) views.push({ id: "lesson", label: "Lesson", html: videoSpot(lessonPick, "lesson") });
+    if (guidePick) views.push({ id: "guide", label: "Guide", html: guideSpot(guidePick) });
+
+    return (
+      '<section class="home-spotlight" data-spotlight data-reveal aria-label="This week\'s spotlight">' +
+        '<div class="spotlight-head">' +
+          "<div>" +
+            '<p class="kicker">This week</p>' +
+            "<h2>One idea, four ways in</h2>" +
+            '<p class="home-section-sub">A concept, a short, a lesson and a guide — switch between them without leaving the page.</p>' +
+          "</div>" +
+          '<div class="spot-switch" role="tablist" aria-label="Spotlight format">' +
+            views.map(function (view, index) {
+              return '<button class="spot-tab" type="button" role="tab" id="spot-tab-' + view.id + '" aria-controls="spot-view-' + view.id + '" data-spot="' + view.id + '" aria-selected="' + (index === 0 ? "true" : "false") + '" tabindex="' + (index === 0 ? "0" : "-1") + '">' + view.label + "</button>";
+            }).join("") +
+          "</div>" +
+        "</div>" +
+        '<div class="spot-body">' +
+          views.map(function (view, index) {
+            return '<div class="spot-view' + (index === 0 ? " is-in" : "") + '" id="spot-view-' + view.id + '" data-spot-view="' + view.id + '" role="tabpanel" aria-labelledby="spot-tab-' + view.id + '"' + (index === 0 ? "" : " hidden") + ">" + view.html + "</div>";
+          }).join("") +
+        "</div>" +
+      "</section>"
+    );
+  }
+
+  function wireSpotlight(scope) {
+    var rootEl = scope.querySelector("[data-spotlight]");
+    if (!rootEl) return;
+
+    var tabs = Array.prototype.slice.call(rootEl.querySelectorAll("[data-spot]"));
+    var views = Array.prototype.slice.call(rootEl.querySelectorAll("[data-spot-view]"));
+    if (!tabs.length) return;
+
+    function select(id, focus) {
+      tabs.forEach(function (tab) {
+        var on = tab.getAttribute("data-spot") === id;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      views.forEach(function (view) {
+        var on = view.getAttribute("data-spot-view") === id;
+        view.hidden = !on;
+        if (on) {
+          view.classList.remove("is-in");
+          void view.offsetWidth;
+          view.classList.add("is-in");
+        }
+      });
+    }
+
+    rootEl.addEventListener("click", function (event) {
+      var tab = event.target.closest("[data-spot]");
+      if (tab) select(tab.getAttribute("data-spot"));
+    });
+
+    rootEl.addEventListener("keydown", function (event) {
+      var current = event.target.closest("[data-spot]");
+      if (!current) return;
+      var index = tabs.indexOf(current);
+      var next = -1;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next > -1) {
+        event.preventDefault();
+        select(tabs[next].getAttribute("data-spot"), true);
+      }
+    });
+  }
+
+  function wireHome(scope) {
+    wireGraphLab(scope);
+    wireSpotlight(scope);
+  }
+
+  /* ---------- home cards ---------- */
+
   function thumb(item) {
     // Lessons are the default format, so only shorts get a badge. That keeps
     // a grid of lesson cards from looking like a row of repeated labels.
@@ -338,19 +812,46 @@
     );
   }
 
-  function videoCard(item) {
+  function videoCard(item, index) {
+    var ranked = typeof index === "number";
+    var lead = index === 0;
+    var tag = '<span class="tag ' + toneFor(item.topic || item.title) + '">' + esc(item.topic || "General") + "</span>";
+    var hit = '<button class="card-hit" type="button" data-item-id="' + esc(item.id) + '" aria-label="Watch: ' + esc(item.title) + '"></button>';
+    var rank = ranked ? '<span class="card-rank mono" aria-hidden="true">' + pad2(index + 1) + "</span>" : "";
+
+    if (lead) {
+      return (
+        '<article class="card video-card card-lead">' +
+          '<div class="card-thumb tone-' + (item.tone || 1) + '">' +
+            '<span class="glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
+            '<span class="lead-watermark" aria-hidden="true">' + esc(item.subject || item.topic || "Lesson") + "</span>" +
+            rank +
+            '<span class="duration mono">' + esc(item.duration || "") + "</span>" +
+            '<span class="play" aria-hidden="true">' + ICON_PLAY + "</span>" +
+            '<div class="lead-caption">' +
+              '<span class="lead-kicker mono">' + (item.kind === "short" ? "Short to start" : "Lesson to start") + "</span>" +
+              '<h3 class="lead-title">' + esc(item.title) + "</h3>" +
+            "</div>" +
+          "</div>" +
+          '<div class="card-body card-body-lead">' +
+            (item.description ? '<p class="card-desc">' + esc(item.description) + "</p>" : "") +
+            '<div class="card-foot">' + tag + '<span class="watch">Start ' + ICON_ARROW + "</span></div>" +
+          "</div>" +
+          hit +
+        "</article>"
+      );
+    }
+
     return (
-      '<article class="card video-card">' +
+      '<article class="card video-card' + (ranked ? " card-compact" : "") + '">' +
         thumb(item) +
+        rank +
         '<div class="card-body">' +
           '<h3 class="card-title">' + esc(item.title) + "</h3>" +
           '<p class="card-desc">' + esc(item.description) + "</p>" +
-          '<div class="card-foot">' +
-            '<span class="tag ' + toneFor(item.topic || item.title) + '">' + esc(item.topic || "General") + "</span>" +
-            '<span class="watch">Watch ' + ICON_ARROW + "</span>" +
-          "</div>" +
+          '<div class="card-foot">' + tag + '<span class="watch">Watch ' + ICON_ARROW + "</span></div>" +
         "</div>" +
-        '<button class="card-hit" type="button" data-item-id="' + esc(item.id) + '" aria-label="Watch: ' + esc(item.title) + '"></button>' +
+        hit +
       "</article>"
     );
   }
@@ -377,9 +878,9 @@
       '<div class="home-popular" data-reveal>' +
         '<div class="home-section-head">' +
           "<div>" +
-            '<p class="kicker">Most watched</p>' +
-            "<h2>Popular videos</h2>" +
-            '<p class="home-section-sub">Three to start with — the full library is in Lessons and Shorts.</p>' +
+            '<p class="kicker">Watch next</p>' +
+            "<h2>Popular right now</h2>" +
+            '<p class="home-section-sub">One to start with, two to queue up. The full library lives in Lessons and Shorts.</p>' +
           "</div>" +
           '<button class="btn btn-ghost btn-compact" type="button" data-goto="lessons">All lessons ' + ICON_ARROW + "</button>" +
         "</div>" +
@@ -388,56 +889,73 @@
     );
   }
 
-  function homeMarkup(tab) {
-    var template = document.getElementById("plot-template");
-    var plot = template ? template.innerHTML : "";
-    var paragraphs = tab.paragraphs || [];
+  function sectionIndexMarkup() {
+    var sections = tabsData.filter(function (tab) { return tab.type !== "home"; });
+    if (!sections.length) return "";
 
-    var explore = tabsData
-      .filter(function (other) { return other.type !== "home"; })
-      .map(function (other) {
-        var items = other.items || [];
-        var word = countWord(other);
-        var count = items.length ? plural(items.length, word) : "Coming soon";
-        return (
-          '<button class="explore-card" type="button" data-goto="' + esc(other.id) + '">' +
-            '<span class="explore-top">' +
-              '<span class="explore-kicker">' + esc(other.kicker || other.label) + "</span>" +
-              '<span class="explore-count mono">' + esc(count) + "</span>" +
-            "</span>" +
-            '<span class="explore-title">' + esc(other.label) + "</span>" +
-            '<span class="explore-desc">' + esc(other.description || "") + "</span>" +
-            '<span class="explore-go">Open ' + ICON_ARROW + "</span>" +
-          "</button>"
-        );
-      })
-      .join("");
+    var rows = sections.map(function (section, index) {
+      var items = section.items || [];
+      var count = items.length ? plural(items.length, countWord(section)) : "Coming soon";
+      return (
+        '<button class="index-row" type="button" data-goto="' + esc(section.id) + '" data-section="' + esc(section.id) + '">' +
+          '<span class="index-num mono" aria-hidden="true">' + pad2(index + 1) + "</span>" +
+          '<span class="index-main">' +
+            '<span class="index-title">' + esc(section.label) + "</span>" +
+            '<span class="index-desc">' + esc(section.description || "") + "</span>" +
+          "</span>" +
+          '<span class="index-count mono">' + esc(count) + "</span>" +
+          '<span class="index-arrow" aria-hidden="true">' + ICON_ARROW + "</span>" +
+        "</button>"
+      );
+    }).join("");
+
+    return (
+      '<nav class="home-explore" data-reveal aria-label="Browse sections">' +
+        '<div class="explore-head">' +
+          "<div>" +
+            '<p class="kicker">Contents</p>' +
+            "<h2>Pick a section</h2>" +
+          "</div>" +
+          '<span class="explore-note mono">' + sections.length + " sections · free to browse</span>" +
+        "</div>" +
+        '<div class="home-index">' + rows + "</div>" +
+      "</nav>"
+    );
+  }
+
+  function statButton(id) {
+    var tab = tabById(id);
+    if (!tab) return "";
+    var count = (tab.items || []).length;
+    return (
+      '<button class="hero-stat" type="button" data-goto="' + esc(tab.id) + '">' +
+        '<strong class="mono">' + (count ? pad2(count) : "—") + "</strong>" +
+        "<span>" + esc(tab.label.toLowerCase()) + "</span>" +
+      "</button>"
+    );
+  }
+
+  function homeMarkup(tab) {
+    var paragraphs = tab.paragraphs || [];
+    var stats = [statButton("lessons"), statButton("shorts"), statButton("study-guides")].join("");
 
     return (
       '<div class="home-hero">' +
         '<div class="home-copy">' +
           (tab.eyebrow ? '<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>' + esc(tab.eyebrow) + "</p>" : "") +
-          '<h1 class="home-title">Welcome to ' + esc(tab.name || "Master Calculator") + ".</h1>" +
+          '<h1 class="home-title">Welcome to <span class="title-mark">' + esc(tab.name || "Master Calculator") + "</span>.</h1>" +
           paragraphs.map(function (text) { return '<p class="home-lede">' + esc(text) + "</p>"; }).join("") +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" data-site-link="youtube" href="#" target="_blank" rel="noopener">Subscribe on YouTube ' + ICON_ARROW + "</a>" +
             '<button class="btn btn-ghost" type="button" data-goto="lessons">Watch a lesson</button>' +
           "</div>" +
+          (stats ? '<div class="hero-stats" aria-label="Jump to a section">' + stats + "</div>" : "") +
         "</div>" +
-        plot +
+        graphLabMarkup() +
       "</div>" +
+      spotlightMarkup() +
       popularMarkup() +
-      (explore
-        ? '<div class="home-explore" data-reveal>' +
-            '<div class="explore-head">' +
-              "<div>" +
-                '<p class="kicker">Start here</p>' +
-                "<h2>Pick a section</h2>" +
-              "</div>" +
-            "</div>" +
-            '<div class="explore-grid">' + explore + "</div>" +
-          "</div>"
-        : "")
+      sectionIndexMarkup()
     );
   }
 
@@ -1379,6 +1897,7 @@
     show(selectedId);
 
     if (mode === "video") videoSelectors[tab.id] = show;
+    if (mode === "guide") guideSelectors[tab.id] = show;
   }
 
   /* ---------- build ---------- */
@@ -1417,6 +1936,8 @@
       panel.hidden = index !== 0;
       panel.innerHTML = panelMarkup(tab);
       panelsHost.appendChild(panel);
+
+      if (tab.type === "home") wireHome(panel);
 
       if (footerSections) {
         var link = document.createElement("button");
@@ -1575,6 +2096,19 @@
     if (goto) {
       event.preventDefault();
       activate(goto.getAttribute("data-goto"), { push: true, scroll: true });
+      return;
+    }
+
+    var guideJump = event.target.closest("[data-guide-jump]");
+    if (guideJump) {
+      var guideId = guideJump.getAttribute("data-guide-jump");
+      var guideEntry = itemIndex[guideId];
+      var guideTabId = guideEntry ? guideEntry.tab.id : guideJump.getAttribute("data-guide-tab");
+      if (guideTabId) {
+        event.preventDefault();
+        activate(guideTabId, { push: true, scroll: true });
+        if (guideSelectors[guideTabId]) guideSelectors[guideTabId](guideId);
+      }
       return;
     }
 
