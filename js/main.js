@@ -322,10 +322,16 @@
   /* ---------- home ---------- */
 
   function thumb(item) {
+    // Lessons are the default format, so only shorts get a badge. That keeps
+    // a grid of lesson cards from looking like a row of repeated labels.
+    var badge = item.kind === "short"
+      ? '<span class="badge badge-short">Short</span>'
+      : "";
+
     return (
       '<div class="card-thumb tone-' + (item.tone || 1) + '">' +
         '<span class="glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
-        '<span class="badge badge-' + (item.kind === "short" ? "short" : "lesson") + '">' + (item.kind === "short" ? "Short" : "Lesson") + "</span>" +
+        badge +
         '<span class="duration mono">' + esc(item.duration || "") + "</span>" +
         '<span class="play" aria-hidden="true">' + ICON_PLAY + "</span>" +
       "</div>"
