@@ -31,6 +31,30 @@
     });
   }
 
+  // Stable soft tint (1-5) for a topic/tag, so the same label always
+  // gets the same badge colour across the site.
+  function toneFor(value, fallback) {
+    var text = String(value || "");
+    if (!text) return "tag-tone-" + (fallback || 1);
+    var sum = 0;
+    for (var i = 0; i < text.length; i += 1) {
+      sum = (sum * 31 + text.charCodeAt(i)) % 9973;
+    }
+    return "tag-tone-" + ((sum % 5) + 1);
+  }
+
+  // Panel kickers read "01 — Lessons". Give the index the accent colour
+  // and swap the dash for a hairline rule, so section numbers feel designed
+  // instead of just typed into the label.
+  function kickerMarkup(text) {
+    var value = esc(text || "");
+    var match = /^(\d{1,2})\s*[\u2014\u2013-]\s*(.+)$/.exec(value);
+    if (!match) return value;
+    return '<span class="kicker-num">' + match[1] + "</span>" +
+      '<span class="kicker-rule" aria-hidden="true"></span>' +
+      match[2];
+  }
+
   function plural(n, word) {
     return n + " " + word + (n === 1 ? "" : "s");
   }
@@ -256,7 +280,7 @@
     return (
       '<div class="card-thumb tone-' + (item.tone || 1) + '">' +
         '<span class="glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
-        '<span class="badge">' + (item.kind === "short" ? "Short" : "Lesson") + "</span>" +
+        '<span class="badge badge-' + (item.kind === "short" ? "short" : "lesson") + '">' + (item.kind === "short" ? "Short" : "Lesson") + "</span>" +
         '<span class="duration mono">' + esc(item.duration || "") + "</span>" +
         '<span class="play" aria-hidden="true">' + ICON_PLAY + "</span>" +
       "</div>"
@@ -271,7 +295,7 @@
           '<h3 class="card-title">' + esc(item.title) + "</h3>" +
           '<p class="card-desc">' + esc(item.description) + "</p>" +
           '<div class="card-foot">' +
-            '<span class="tag">' + esc(item.topic || "General") + "</span>" +
+            '<span class="tag ' + toneFor(item.topic || item.title) + '">' + esc(item.topic || "General") + "</span>" +
             '<span class="watch">Watch ' + ICON_ARROW + "</span>" +
           "</div>" +
         "</div>" +
@@ -652,7 +676,7 @@
         "</div>" +
         '<ul class="guide-topics-list">' +
           topics.map(function (topic, index) {
-            return '<li><span class="guide-topics-index mono">' + pad2(index + 1) + "</span>" + esc(topic) + "</li>";
+            return '<li class="' + toneFor(topic) + '"><span class="guide-topics-index mono">' + pad2(index + 1) + "</span>" + esc(topic) + "</li>";
           }).join("") +
         "</ul>" +
       "</section>"
@@ -840,7 +864,7 @@
         "</div>" +
         (tags.length
           ? '<div class="reader-tags">' +
-              tags.map(function (tag) { return '<span class="tag">' + esc(tag) + "</span>"; }).join("") +
+              tags.map(function (tag) { return '<span class="tag ' + toneFor(tag) + '">' + esc(tag) + "</span>"; }).join("") +
             "</div>"
           : "") +
       "</header>" +
@@ -889,7 +913,7 @@
     var head =
       '<div class="panel-head" data-reveal>' +
         '<div class="panel-title">' +
-          '<p class="kicker">' + esc(tab.kicker) + "</p>" +
+          '<p class="kicker">' + kickerMarkup(tab.kicker) + "</p>" +
           "<h2>" + esc(tab.heading) + "</h2>" +
           '<p class="panel-desc">' + esc(tab.description) + "</p>" +
         "</div>" +
