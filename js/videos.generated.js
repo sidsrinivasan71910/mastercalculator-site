@@ -3,6 +3,26 @@ const AUTO_VIDEOS = {
   "channelId": "UC7q3mq7FkHy3jIsWntT5OYg",
   "lessons": [
     {
+      "id": "yt-zmVysX1MVkU",
+      "videoId": "zmVysX1MVkU",
+      "title": "Atomic Number",
+      "description": "Second video in the basics of chemistry playlist! Today we are quickly going over atomic number, with a few examples. Enjoy! Subscribe to Master Calculator so you don't miss…",
+      "subject": "Science",
+      "topic": "Lessons",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "▶",
+      "tone": 2,
+      "link": "https://www.youtube.com/watch?v=zmVysX1MVkU",
+      "tags": [
+        "Science",
+        "Lessons"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-14T12:00:33+00:00"
+    },
+    {
       "id": "yt--mqTLJX6zNM",
       "videoId": "-mqTLJX6zNM",
       "title": "Parts of an Atom",
@@ -292,32 +312,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-09-19T22:26:03+00:00"
-    },
-    {
-      "id": "yt-b7EJlwnNass",
-      "videoId": "b7EJlwnNass",
-      "title": "BLOCK//THEOREM #maths #education #minecraft #minecraftshorts #greenfieldproject #gaming",
-      "description": "This video marks the start of a new series. BLOCK//THEOREM. It is a series where Minecraft and Math coincide and work together to explain complicated math concepts in a simple…",
-      "subject": "Block Theorem",
-      "topic": "Shorts",
-      "kind": "short",
-      "duration": "01:47",
-      "glyph": "⚡",
-      "tone": 1,
-      "link": "https://www.youtube.com/shorts/b7EJlwnNass",
-      "tags": [
-        "maths",
-        "education",
-        "minecraft",
-        "minecraftshorts",
-        "greenfieldproject",
-        "gaming",
-        "Block Theorem",
-        "Shorts"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-09-13T03:25:40+00:00"
     }
   ]
 };
