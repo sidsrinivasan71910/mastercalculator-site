@@ -326,65 +326,7 @@ const SHORTS = mergeAuto(videoLibrary("short", [
   },
   {
     subject: "Block Theorem",
-    topics: [
-      {
-        name: "Volume",
-        videos: [
-          {
-            title: "How many blocks are in a chunk?", duration: "00:47", glyph: "16²", tone: 1,
-            description: "16 × 16 × 384. We count it out, then work out how long it would take to mine one.",
-            link: "",
-            tags: ["Volume", "Multiplication", "Blocks", "Block Theorem"]
-          }
-        ]
-      },
-      {
-        name: "Coordinates",
-        videos: [
-          {
-            title: "Coordinates are just the coordinate plane", duration: "00:52", glyph: "x,z", tone: 2,
-            description: "x, y and z are the same axes from your maths book. Here is how to read a position like a graph.",
-            link: "",
-            tags: ["Coordinates", "Graphing", "Coordinate plane", "Block Theorem"]
-          }
-        ]
-      },
-      {
-        name: "Logic",
-        videos: [
-          {
-            title: "Redstone is boolean algebra", duration: "00:58", glyph: "0/1", tone: 3,
-            description: "AND, OR and NOT gates, built out of dust and torches — the same logic running inside your phone.",
-            link: "",
-            tags: ["Boolean algebra", "Logic gates", "Binary", "Block Theorem"]
-          }
-        ]
-      },
-      {
-        name: "Ratios",
-        videos: [
-          {
-            title: "Nether travel is a scale factor", duration: "00:44", glyph: "8×", tone: 4,
-            description: "One block in the Nether is eight in the Overworld. That is a ratio, and it is why portal maths goes wrong.",
-            link: "",
-            tags: ["Ratios", "Scale factor", "Proportions", "Block Theorem"]
-          }
-        ]
-      },
-      {
-        name: "Geometry",
-        videos: [
-          {
-            title: "A round base without a circle tool", duration: "01:00", glyph: "π", tone: 1,
-            description: "No circle block? Use 3-4-5 triangles to lay out a base that actually looks round.",
-            link: "",
-            tags: ["Geometry", "Triangles", "Circles", "Block Theorem"]
-          }
-        ]
-      }
-    ]
-  }
-]), AUTO.shorts);
+     AUTO.shorts};
 
 /* ---------- study guides ----------
    HOW TO ADD A GUIDE
