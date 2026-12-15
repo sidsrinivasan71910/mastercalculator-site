@@ -96,6 +96,7 @@
 
   var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19.5 12Z" fill="currentColor"/></svg>';
   var ICON_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  var ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   var ICON_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.4 7.1V19l-3.2 1.7v-8.6Z"/></svg>';
@@ -330,6 +331,7 @@
     {
       key: "quadratic",
       short: "Quadratic",
+      expr: "x^2 - 2x - 3",
       label: "x² − 2x − 3",
       fn: function (x) { return x * x - 2 * x - 3; },
       domain: [-3.4, 5.4],
@@ -345,6 +347,7 @@
     {
       key: "sine",
       short: "Sine",
+      expr: "sin(x)",
       label: "sin x",
       fn: Math.sin,
       domain: [-2 * Math.PI, 2 * Math.PI],
@@ -360,6 +363,7 @@
     {
       key: "linear",
       short: "Linear",
+      expr: "2x - 3",
       label: "2x − 3",
       fn: function (x) { return 2 * x - 3; },
       domain: [-4.2, 5.2],
@@ -471,7 +475,10 @@
           "</div>" +
           '<div class="lab-foot">' +
             '<span class="mono" data-curve-note>' + curve.note + "</span>" +
-            '<button class="lab-link" type="button" data-goto="lessons">see it in a lesson ' + ICON_ARROW + "</button>" +
+            '<div class="lab-actions">' +
+              '<button class="lab-open" type="button" data-open-calculator data-calc-seed="' + curve.expr + '" aria-haspopup="dialog">Expand calculator ' + ICON_EXPAND + "</button>" +
+              '<button class="lab-link" type="button" data-goto="lessons">see it in a lesson ' + ICON_ARROW + "</button>" +
+            "</div>" +
           "</div>" +
         "</div>" +
       "</figure>"
@@ -496,6 +503,7 @@
     var noteEl = lab.querySelector("[data-curve-note]");
     var readX = lab.querySelector("[data-readout-x]");
     var readY = lab.querySelector("[data-readout-y]");
+    var calcEngine = window.MCCalcEngine;
     var buttons = Array.prototype.slice.call(lab.querySelectorAll("[data-curve]"));
     var current = CURVES[0];
     var rect = null;
@@ -505,7 +513,7 @@
 
     function fmt(n) {
       var v = Math.abs(n) < 0.005 ? 0 : n;
-      return v.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1").replace("-", "−");
+      return calcEngine.fmt(v, 2);
     }
 
     function hideCursor() {
@@ -530,6 +538,8 @@
       captionEl.textContent = curve.caption;
       answerEl.textContent = curve.answer;
       noteEl.textContent = curve.note;
+      var opener = lab.querySelector("[data-open-calculator]");
+      if (opener) opener.setAttribute("data-calc-seed", curve.expr);
       svg.setAttribute("aria-label", "Interactive graph of y = " + curve.label);
       hideCursor();
 

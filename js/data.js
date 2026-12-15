@@ -323,10 +323,8 @@ const SHORTS = mergeAuto(videoLibrary("short", [
         ]
       }
     ]
-  },
-  {
-    subject: "Block Theorem",
-     AUTO.shorts};
+  }
+]), AUTO.shorts);
 
 /* ---------- study guides ----------
    HOW TO ADD A GUIDE
@@ -451,7 +449,7 @@ const TABS = [
     countWord: "short",
     kicker: "02 — Shorts",
     heading: "One idea, sixty seconds",
-    description: "Quick tricks, one-line proofs and fast explanations — including the Block Theorem series, grouped in its own unit on the left.",
+    description: "Quick tricks, one-line proofs and fast explanations, grouped by topic on the left.",
     items: SHORTS
   },
   {

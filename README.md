@@ -267,6 +267,9 @@ markers around the two script tags.
 (`UC7q3mq7FkHy3jIsWntT5OYg`), works out which uploads are Lessons and which are
 Shorts, guesses a subject and topic, and writes `js/videos.generated.js`. The site
 merges that file into `LESSONS` and `SHORTS` at load time and skips duplicates.
+Uploads mentioning “Block Theorem” or Minecraft in the title or description are
+automatically grouped under Block Theorem; do not add them as hand-written
+examples in `js/data.js`.
 
 Run it by hand any time:
 
@@ -338,7 +341,9 @@ index.html                  shell: header, tab hosts, graph template
 css/style.css               all styling, dark + light theme
 js/data.js                  ← hand-written content lives here
 js/videos.generated.js      auto-synced YouTube uploads (do not edit)
-js/main.js                  tabs, search, layouts, previews, practice questions
+js/main.js                  tabs, search, home graph, layouts and previews
+js/calc-engine.js           expression parser, formatting and calculator tools
+js/calculator.js            expandable calculator, graph panel and tool tabs
 scripts/fetch-videos.js     RSS → videos.generated.js
 scripts/install-deploy-hook.sh  auto-deploy after every commit
 scripts/video-overrides.json  optional per-video fixes
@@ -352,6 +357,12 @@ assets/favicon.svg          neon calculator icon
   and are deep-linkable (`#home`, `#lessons`, `#shorts`, `#study-guides`).
   Old `#videos` links open Lessons.
 - Light and dark theme, remembered in `localStorage`.
+- The Home graph opens into an expanded calculator, with optional full-screen
+  viewing, expression history, graphing, algebra, geometry, statistics,
+  conversions and science lookup.
+  Clear all resets the expression and the active calculator tool.
+- Calculator results use grouped, non-breaking numeric displays; the Stats
+  panel updates as its data is typed, pasted or cleared.
 - Video previews are dark-tinted thumbnails that blend into the reader; clicking
   one swaps in the inline YouTube player. Lesson quizzes give instant feedback
   and a running score, with no login.
