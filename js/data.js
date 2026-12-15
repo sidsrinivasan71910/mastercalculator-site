@@ -387,7 +387,7 @@ const GUIDES = [
     id: "geometry-trianglecong",
     subject: "Math",
     topic: "Geometry",
-    section: "Congruence",
+    section: "Triangles",
     title: "Triangle Congruence",
     description: "4 main triangle congruence - SAS, SSS, ASA, and AAS",
     tags: ["Geometry", "Triangle", "Euclidean", "Congruence"],
@@ -398,6 +398,22 @@ const GUIDES = [
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
     docUrl: "https://docs.google.com/document/d/1S1-a81FcJ9CaMdPDX9aKY6eoIi-bhcowXE7p7Ezco5k/edit?tab=t.0"
+  },
+{
+    id: "geometry-quadrilateraltheorems",
+    subject: "Math",
+    topic: "Geometry",
+    section: "Quadrilaterals",
+    title: "33 Basic Quadrilateral Theorems",
+    description: "Many differnet theorems for trapezoids, kites, rhombuses, parallelograms, rectangles, and squares",
+    tags: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
+    mediaType: "guide",
+    keywords: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
+    read: "15 min read",
+
+    // Paste the published link here, e.g.
+    // https://docs.google.com/document/d/e/2PACX-.../pub
+    docUrl: "https://docs.google.com/document/d/e/2PACX-1vSo7SDCP8E5UShl2feM7p0ODRfH5es_CuFK0UKsRaEZwg35jNdwent6vMxhbDfcfd7ZC2J1ZYIQQnSm/pub"
   },
 
   /* ==========================================================
