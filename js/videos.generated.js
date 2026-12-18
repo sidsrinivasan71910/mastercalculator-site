@@ -3,6 +3,26 @@ const AUTO_VIDEOS = {
   "channelId": "UC7q3mq7FkHy3jIsWntT5OYg",
   "lessons": [
     {
+      "id": "yt-njlDRlJdduo",
+      "videoId": "njlDRlJdduo",
+      "title": "Intro to Macromolecules",
+      "description": "Today we are going over the basics of the 4 classes of macromolecules: carbohydrates, lipids, proteins, nucleic acids. Whether your studying for your next biochem test, or just…",
+      "subject": "Math",
+      "topic": "Percentages & Ratios",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "%",
+      "tone": 3,
+      "link": "https://www.youtube.com/watch?v=njlDRlJdduo",
+      "tags": [
+        "Math",
+        "Percentages & Ratios"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-18T03:28:33+00:00"
+    },
+    {
       "id": "yt-zmVysX1MVkU",
       "videoId": "zmVysX1MVkU",
       "title": "Atomic Number",
@@ -292,26 +312,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-10-13T00:07:51+00:00"
-    },
-    {
-      "id": "yt-fiTUzSkhk9I",
-      "videoId": "fiTUzSkhk9I",
-      "title": "Please subscribe!",
-      "description": "Exciting Content Dropping Soon! Master Calculator Instagram instagram.com/mastercalculator.math Please Subscribe",
-      "subject": "Master Calculator",
-      "topic": "Channel",
-      "kind": "short",
-      "duration": "00:05",
-      "glyph": "⚡",
-      "tone": 2,
-      "link": "https://www.youtube.com/shorts/fiTUzSkhk9I",
-      "tags": [
-        "Master Calculator",
-        "Channel"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-09-19T22:26:03+00:00"
     }
   ]
 };
