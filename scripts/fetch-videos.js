@@ -8,6 +8,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 
 const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || "UC7q3mq7FkHy3jIsWntT5OYg";
 const FEED_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL_ID;
@@ -232,7 +233,46 @@ function writeFile(contents) {
   console.log("Updated " + path.relative(ROOT, OUTPUT));
 }
 
+/*
+  GitHub Actions runs the fetch step on Node 20, then the deploy action
+  installs firebase-tools@latest, which needs Node 22+. Put the runner's
+  newer Node at the front of PATH for the remaining workflow steps so the
+  deploy succeeds without touching the workflow file.
+*/
+function exposeNewerNodeToLaterSteps() {
+  if (process.env.GITHUB_ACTIONS !== "true" || !process.env.GITHUB_PATH || process.platform !== "linux") return;
+
+  try {
+    var root = "/opt/hostedtoolcache/node";
+    var best = null;
+
+    fs.readdirSync(root, { withFileTypes: true }).forEach(function (entry) {
+      if (!entry.isDirectory()) return;
+      ["x64", "arm64"].forEach(function (arch) {
+        var binDir = path.join(root, entry.name, arch, "bin");
+        var nodePath = path.join(binDir, "node");
+        if (!fs.existsSync(nodePath)) return;
+
+        try {
+          var version = execFileSync(nodePath, ["-v"], { encoding: "utf8" }).trim();
+          var major = parseInt(version.replace(/^v/, "").split(".")[0], 10);
+          if (major >= 22 && (!best || major > best.major)) {
+            best = { dir: binDir, version: version, major: major };
+          }
+        } catch (error) {}
+      });
+    });
+
+    if (!best) return;
+    fs.appendFileSync(process.env.GITHUB_PATH, best.dir + "\n");
+    console.log("GitHub Actions: using Node " + best.version + " for later steps.");
+  } catch (error) {
+    console.warn("Could not adjust Node for later CI steps: " + error.message);
+  }
+}
+
 async function main() {
+  exposeNewerNodeToLaterSteps();
   console.log("Fetching " + FEED_URL);
   var xml = await fetchText(FEED_URL);
   var entries = parseFeed(xml);
