@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-season="winter">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Master Calculator — Math, made simple</title>
-  <meta name="description" content="Short, visual math and science lessons, free study guides and Block Theorem shorts from Master Calculator. Fractions, decimals, percentages, geometry and biology, explained simply." />
+  <meta name="description" content="Short math and science videos, free study guides, and a calculator you can actually use. Made by a student for students." />
   <meta name="theme-color" content="#0b1120" />
 
   <!-- Google Analytics (GA4) — replace G-JH3ZS60KXH with your Measurement ID,
@@ -19,20 +19,29 @@
   -->
 
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Master Calculator" />
   <meta property="og:title" content="Master Calculator — Math, made simple" />
-  <meta property="og:description" content="Short math and science lessons, free study guides and Block Theorem shorts from Master Calculator." />
+  <meta property="og:description" content="Short math and science videos, free study guides, and a calculator you can actually use." />
+  <meta property="og:url" content="https://mastercalculator-site.web.app/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Master Calculator — Math, made simple" />
+  <meta name="twitter:description" content="Short math and science videos, free study guides, and a calculator you can actually use." />
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=36" />
   <script>
-    try {
-      var saved = localStorage.getItem("mc-theme");
-      document.documentElement.dataset.theme = saved || "dark";
-    } catch (e) {}
+    (function () {
+      var root = document.documentElement;
+      try {
+        root.dataset.theme = localStorage.getItem("mc-theme") === "light" ? "light" : "dark";
+      } catch (e) {}
+      var month = new Date().getMonth();
+      root.dataset.season = month === 11 || month <= 1 ? "winter" : month <= 4 ? "spring" : month <= 7 ? "summer" : "autumn";
+    })();
   </script>
 </head>
 <body>
@@ -85,9 +94,9 @@
     <section class="wrap cta-wrap">
       <div class="cta" data-reveal>
         <div class="cta-copy">
-          <p class="kicker light">New videos every week</p>
-          <h2>Get the next one in your feed.</h2>
-          <p>One short video, one idea that finally makes sense. Follow along on YouTube or Instagram — whichever app you already have open.</p>
+          <p class="kicker light">New videos most weeks</p>
+          <h2>Follow along on YouTube.</h2>
+          <p>New lessons and shorts go up on YouTube first, with extra notes and updates on Instagram. Subscribe if you want the next one in your feed.</p>
         </div>
         <div class="cta-actions">
           <a class="btn btn-light" data-site-link="youtube" href="#" target="_blank" rel="noopener">Subscribe on YouTube</a>
@@ -103,7 +112,7 @@
         <a class="brand" href="#home" data-goto="home">
           <img class="brand-logo brand-logo-lg" src="assets/logo.svg" alt="Master Calculator" width="300" height="85" />
         </a>
-        <p>Math and science explained by a student, for students. Short videos, free guides, and a Block Theorem world or two.</p>
+        <p>Short math and science videos, free study guides, and the occasional Block Theorem short. Made by a student, for students.</p>
       </div>
 
       <nav class="footer-col" id="footer-sections" aria-label="Sections">
@@ -120,16 +129,21 @@
     </div>
 
     <div class="wrap footer-bottom">
-      <p>© <span id="year">2026</span> Master Calculator. Built with plain HTML, CSS and JS.</p>
-      <p class="mono">π ≈ 3.14159</p>
+      <p>© <span id="year">2026</span> Master Calculator · Made by a student, for students.</p>
+      <p class="footer-meta mono">
+        <span class="footer-season"><span class="season-dot" aria-hidden="true"></span><span data-season-label>Winter edition</span></span>
+        <span aria-hidden="true">·</span>
+        <span>π ≈ 3.14159</span>
+      </p>
     </div>
   </footer>
 
-  <script src="js/videos.generated.js?v=35"></script>
-  <script src="js/data.js?v=35"></script>
-  <script src="js/calc-engine.js?v=35"></script>
-  <script src="js/main.js?v=35"></script>
-  <script src="js/calculator.js?v=35"></script>
+  <script src="js/videos.generated.js?v=36"></script>
+  <script src="js/guides.js?v=36"></script>
+  <script src="js/data.js?v=36"></script>
+  <script src="js/calc-engine.js?v=36"></script>
+  <script src="js/main.js?v=36"></script>
+  <script src="js/calculator.js?v=36"></script>
 
 </body>
 </html>

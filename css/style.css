@@ -6488,3 +6488,146 @@ ul { margin: 0; padding: 0; }
   .calc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .calc-tab { padding: 7px 4px; font-size: 0.64rem; }
 }
+
+/* ---------- Automatic seasonal accents ----------
+   The page sets data-season from the current month (winter / spring /
+   summer / autumn). The brand blue stays the main accent; the season
+   only adds a soft corner wash, a slightly tinted live dot and a small
+   footer label. Both themes keep their own contrast-safe values. */
+
+:root {
+  --season-wash: rgba(125, 211, 252, 0.055);
+  --season-dot: #7dd3fc;
+}
+
+[data-theme="light"] {
+  --season-wash: rgba(14, 165, 233, 0.05);
+  --season-dot: #0369a1;
+}
+
+[data-season="spring"] {
+  --season-wash: rgba(52, 211, 153, 0.055);
+  --season-dot: #6ee7b7;
+}
+
+[data-theme="light"][data-season="spring"] {
+  --season-wash: rgba(16, 185, 129, 0.065);
+  --season-dot: #0f766e;
+}
+
+[data-season="summer"] {
+  --season-wash: rgba(251, 191, 36, 0.045);
+  --season-dot: #fcd34d;
+}
+
+[data-theme="light"][data-season="summer"] {
+  --season-wash: rgba(245, 158, 11, 0.07);
+  --season-dot: #b45309;
+}
+
+[data-season="autumn"] {
+  --season-wash: rgba(251, 146, 60, 0.055);
+  --season-dot: #fdba74;
+}
+
+[data-theme="light"][data-season="autumn"] {
+  --season-wash: rgba(234, 88, 12, 0.06);
+  --season-dot: #c2410c;
+}
+
+body {
+  background-image:
+    radial-gradient(72% 46% at 78% -12%, var(--ambient), transparent 70%),
+    radial-gradient(46% 36% at 2% 2%, color-mix(in srgb, var(--ambient) 50%, transparent), transparent 72%),
+    radial-gradient(40% 32% at 94% 104%, var(--season-wash), transparent 74%);
+}
+
+.eyebrow .pulse {
+  background: var(--season-dot);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--season-dot) 13%, transparent),
+    0 0 10px color-mix(in srgb, var(--season-dot) 45%, transparent);
+}
+
+.footer-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-season {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.season-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--season-dot);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--season-dot) 55%, transparent);
+}
+
+/* ---------- YouTube thumbnail stills ----------
+   Cards keep their glyph + gradient look until a real still loads. The
+   still sits above that fallback, with a soft shade so badges stay legible. */
+
+.thumb-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 0.35s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+
+.thumb-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 20, 0.1) 0%,
+    rgba(4, 10, 20, 0.24) 48%,
+    rgba(4, 10, 20, 0.72) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.has-thumb .thumb-img { opacity: 1; }
+.has-thumb .thumb-shade { opacity: 1; }
+.has-thumb .glyph { opacity: 0; }
+
+.card:hover .has-thumb .thumb-img { transform: scale(1.045); }
+
+.card-lead .thumb-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 20, 0.14) 0%,
+    rgba(4, 10, 20, 0.26) 40%,
+    rgba(4, 10, 20, 0.86) 100%
+  );
+}
+
+.card-thumb.has-thumb .lead-watermark { opacity: 0; }
+
+.spot-media .thumb-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 20, 0.12) 0%,
+    rgba(4, 10, 20, 0.2) 55%,
+    rgba(4, 10, 20, 0.5) 100%
+  );
+}
+
+.spot-media .play,
+.spot-media-play,
+.card-thumb .play { z-index: 1; }

@@ -1,9 +1,9 @@
 /* ============================================================
-   MASTER CALCULATOR — CONTENT
-   Everything the site shows lives in this file.
+   MASTER CALCULATOR — VIDEOS + PAGE COPY
+   Videos and page copy live here. Study guides have their own
+   small file: js/guides.js.
 
    LESSONS / SHORTS → subjects → topics → videos
-   GUIDES           → subjects → topics → study guides
    TABS             → tab order, labels and intro copy
    ============================================================ */
 
@@ -13,16 +13,6 @@ const SITE = {
   instagram: "https://www.instagram.com/mastercalculator.education",
   email: "mastercalculatoryt@gmail.com"
 };
-
-/* ---------- study guide subjects ----------
-   These are the top-level groups in the Study Guides sidebar.
-   To add another subject, add one line here and then use its
-   `id` on a guide below.
-*/
-const GUIDE_SUBJECTS = [
-  { id: "math", label: "Math" },
-  { id: "science", label: "Science" }
-];
 
 /* ---------- helpers ---------- */
 
@@ -322,101 +312,21 @@ const SHORTS = mergeAuto(videoLibrary("short", [
 ]), AUTO.shorts);
 
 /* ---------- study guides ----------
-   HOW TO ADD A GUIDE
-   1. Copy one of the guide blocks below.
-   2. Change `id` to a new unique name.
-   3. Choose `subject`: "math" or "science" (capitalised works too).
-   4. Set `topic` to the folder name you want in the sidebar:
-      Math → Algebra, Science → Biology, etc.
-   5. Set `section` for the folder inside the topic:
-      Science → Biology → Chemistry of Life.
-      Reuse an existing name to add to that folder; a new name creates
-      a new folder. Leave `section` out to put a guide directly in the topic.
-   6. Paste a Google Doc link into `docUrl` — either link works:
-        • the normal share link  .../document/d/DOC_ID/edit
-        • the published link     .../document/d/e/2PACX-.../pub
-      If a published doc previews badly, use the share link instead
-      (or vice versa) — the site handles both.
-   7. The preview and the "Open in new tab" button are automatic.
-   8. Put the main ideas in `tags` — they appear under
-      "Inside this guide" above the document.
-
-   GUIDE FIELDS
-   id          unique name, used in links and to remember the selection
-   subject     id or label from GUIDE_SUBJECTS above
-   topic       sidebar top folder (e.g. Biology)
-   section     sidebar sub-folder inside the topic (e.g. Chemistry of Life)
-               optional — omit it to show the guide directly under the topic
-   title       guide heading
-   description one-sentence summary
-   tags        main topics shown inside the guide
-   keywords    extra words used by search
-   read        small meta label under the title
-   docUrl      Google share link OR published link (both work)
-   docEmbed    optional. Paste any embeddable URL to force the preview.
-               Use this only if a doc refuses to preview on its own.
+   Guides live in js/guides.js so adding one is a small, separate edit.
+   The GUIDES list and GUIDE_SUBJECTS are loaded before this file.
 */
-
-const GUIDES = [
-  {
-    id: "neutralgeometry-axioms",
-    subject: "Math",
-    topic: "Neutral Geometry",
-    section: "Axioms & Theorems",
-    title: "Axioms of Neutral Geometry",
-    description: "These are the basic axioms, or rules, we use to prove other theorems in neutral geometry.",
-    tags: ["Neutral Geometry", "Axioms", "Euclidean"],
-    mediaType: "guide",
-    keywords: ["Neutral Geometry", "Axioms", "Theorems", "Euclidean"],
-    read: "9 min read",
-
-    // Paste the published link here, e.g.
-    // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: "https://docs.google.com/document/d/e/2PACX-1vS4OT1LPiBGB34HimFezA7Bl_6bnbTbrmJ7noAv4_SD3yigKp1qzXbAK4v9-1D1MvZffVpunsRPR72u/pub"
-  },
- {
-    id: "geometry-trianglecong",
-    subject: "Math",
-    topic: "Geometry",
-    section: "Triangles",
-    title: "Triangle Congruence",
-    description: "4 main triangle congruence - SAS, SSS, ASA, and AAS",
-    tags: ["Geometry", "Triangle", "Euclidean", "Congruence"],
-    mediaType: "guide",
-    keywords: ["Geometry", "Triangle", "Euclidean", "Congruence"],
-    read: "2 min read",
-
-    // Paste the published link here, e.g.
-    // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: "https://docs.google.com/document/d/1S1-a81FcJ9CaMdPDX9aKY6eoIi-bhcowXE7p7Ezco5k/edit?tab=t.0"
-  },
-{
-    id: "geometry-quadrilateraltheorems",
-    subject: "Math",
-    topic: "Geometry",
-    section: "Quadrilaterals",
-    title: "33 Basic Quadrilateral Theorems",
-    description: "Many differnet theorems for trapezoids, kites, rhombuses, parallelograms, rectangles, and squares",
-    tags: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
-    mediaType: "guide",
-    keywords: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
-    read: "15 min read",
-
-    // Paste the published link here, e.g.
-    // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: "https://docs.google.com/document/d/e/2PACX-1vSo7SDCP8E5UShl2feM7p0ODRfH5es_CuFK0UKsRaEZwg35jNdwent6vMxhbDfcfd7ZC2J1ZYIQQnSm/pub"
-  }
-];
 
 const TABS = [
   {
     id: "home",
     label: "Home",
     type: "home",
-    eyebrow: "Student-built · math & science",
+    eyebrow: "Made by a student · free to use",
+    heading: "Math & science,",
+    headingMark: "made clear.",
     name: "Master Calculator",
     paragraphs: [
-      "I build free math and science resources for students like me — short lessons, clear notes, and visuals for the ideas school rushes past."
+      "I'm a student, and I make short math and science videos plus free study guides. It's the plain-English version of the topics that are easy to miss in class."
     ]
   },
   {
@@ -424,8 +334,8 @@ const TABS = [
     label: "Lessons",
     type: "video",
     kicker: "01 — Lessons",
-    heading: "Short, clear, and to the point",
-    description: "Full explanations of the topics that need more than a minute. Open a unit on the left, then watch the lesson in the pane beside it.",
+    heading: "Lessons that go step by step",
+    description: "Walkthroughs for the topics that need more than a minute — fractions, algebra, geometry and more. Pick a topic on the left and watch here.",
     items: LESSONS
   },
   {
@@ -434,8 +344,8 @@ const TABS = [
     type: "video",
     countWord: "short",
     kicker: "02 — Shorts",
-    heading: "One idea, sixty seconds",
-    description: "Quick tricks, one-line proofs and fast explanations, grouped by topic on the left.",
+    heading: "Quick tricks in under a minute",
+    description: "Mental-math shortcuts, one-minute proofs and quick refreshers. Pick a topic on the left to start.",
     items: SHORTS
   },
   {
@@ -443,8 +353,8 @@ const TABS = [
     label: "Study guides",
     type: "guide",
     kicker: "03 — Study guides",
-    heading: "Notes you can actually use",
-    description: "Free, no-signup guides written the way I would explain it to a friend the night before an exam. Open a unit on the left, then read the full guide in the pane beside it.",
+    heading: "Free notes for exam prep",
+    description: "Study guides I made for my own classes, written the way I'd explain it to a friend before an exam. Open one on the left to read it here or in a new tab.",
     items: GUIDES
   }
 ];

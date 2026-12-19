@@ -23,20 +23,21 @@ python3 -m http.server 8000
 
 Then visit <http://localhost:8000>.
 
-## The one file you edit
+## The files you edit
 
-Everything the site shows comes from **`js/data.js`**. Adding content never means
-touching `index.html`.
+Almost everything lives in **`js/data.js`**. Study guides have their own small
+file, **`js/guides.js`**, so adding one is a short, self-contained edit. Neither
+one requires touching `index.html`.
 
 | What | Where |
 | --- | --- |
-| YouTube, Instagram + email links | `SITE` |
-| Study guide subjects and sidebar topics | `GUIDE_SUBJECTS`, plus each guide's `subject` and `topic` |
-| Home page intro (name, badge, one-paragraph bio) | the first object in `TABS` |
-| Lesson subjects → topics → videos | `LESSONS` |
-| Short subjects → topics → videos | `SHORTS` |
-| Study guide cards and Google Doc links | `GUIDES` |
-| Tab order, labels and intro text | `TABS` |
+| YouTube, Instagram + email links | `js/data.js` → `SITE` |
+| Home page intro (name, badge, one-paragraph bio) | `js/data.js` → first object in `TABS` |
+| Lesson subjects → topics → videos | `js/data.js` → `LESSONS` |
+| Short subjects → topics → videos | `js/data.js` → `SHORTS` |
+| Tab order, labels and intro text | `js/data.js` → `TABS` |
+| Study guide subjects | `js/guides.js` → `GUIDE_SUBJECTS` |
+| Study guides and Google Doc links | `js/guides.js` → `GUIDES` |
 | Videos added automatically from YouTube | `js/videos.generated.js` |
 
 ### Add a lesson or short
@@ -124,7 +125,25 @@ Math
       └─ 33 Basic Quadrilateral Theorems
 ```
 
-A guide is one object in `GUIDES`. Both folder levels come from the guide
+A guide is one object in `GUIDES` at the top of **`js/guides.js`**, and only
+`title` and `docUrl` are required:
+
+```js
+{
+  title: "Linear equations",
+  docUrl: "https://docs.google.com/document/d/DOC_ID/edit",
+  subject: "Math",                 // optional, defaults to "Math"
+  topic: "Algebra",                // optional, defaults to "General"
+  section: "Solving equations",    // optional folder inside the topic
+  description: "One sentence about the guide.",   // optional
+  tags: ["Solving for x", "Slope", "Graphing"],   // optional, shown above the doc
+  read: "8 min read"               // optional, defaults to "Study guide"
+}
+```
+
+That's it — the site fills in the `id`, search keywords and `mediaType`.
+Everything else is optional, so a new guide is usually just a title, a link and
+a couple of words for where it belongs. Both folder levels come from the guide
 itself, so there is no separate registry to update:
 
 - `topic` is the top folder (Geometry, Neutral Geometry, …)
@@ -132,28 +151,7 @@ itself, so there is no separate registry to update:
 
 Reuse an existing name to add to that folder, or type a new name and the folder
 appears automatically. Leave `section` out and the guide sits directly under its
-topic.
-
-The guides in `js/data.js` are full examples. Copy one, change its `id`,
-`subject`, `topic` and `title`, then paste in your document link:
-
-```js
-{
-  id: "algebra-1",                 // unique name
-  subject: "math",                 // "math" or "science" ("Math" works too)
-  topic: "Algebra",                // sidebar top folder
-  section: "Solving equations",    // folder inside the topic (optional)
-  title: "Linear equations",
-  description: "One sentence about the guide.",
-  tags: ["Solving for x", "Slope", "Graphing"],  // shown above the document
-  mediaType: "guide",              // "guide", "short" or "video"
-  keywords: ["solve for x", "slope"],
-  read: "8 min read",
-
-  // File → Share → Publish to web → Publish in Google Docs
-  docUrl: "https://docs.google.com/document/d/e/2PACX-.../pub"
-}
-```
+topic. Subject matching ignores case, so `"Math"` and `"math"` are the same.
 
 `docUrl` is where the guide lives. Paste either the normal share link or the
 **published-to-web** link for a Google Doc, Sheet, Slides deck or Drive file.
@@ -190,11 +188,10 @@ pane has structure even before the document loads. If `docUrl` is empty, a
 designed “full guide coming soon” card fills the space until you add it.
 `guideUrl` is still supported as an alias for `docUrl`.
 
-`GUIDE_SUBJECTS` near the top of `data.js` controls the top-level units in the
-sidebar — currently **Math** and **Science**. To add a subject, add one line
-there and use its `id` on a guide. Matching ignores case, so `subject: "Math"`
-and `subject: "math"` both land in the Math unit; leaving `subject` blank puts a
-guide under "General".
+`GUIDE_SUBJECTS` at the top of `js/guides.js` controls the top-level units in
+the sidebar — currently **Math** and **Science**. To add a subject, add one line
+there and use its `id` or label on a guide. Leaving `subject` blank puts a guide
+under "Math".
 
 The sidebar remembers the last guide you opened and whether you collapsed the
 contents panel. On screens narrower than 980 px the sidebar becomes a slide-out
@@ -222,12 +219,10 @@ The first tab uses `type: "home"` and has no `items`. Edit its `name`, `eyebrow`
 and `paragraphs` right in `TABS`. The hero is deliberately minimal — badge,
 headline, one short intro and two buttons — so keep `paragraphs` to a sentence
 or two; the first entry is the lede. The old `tags` field is no longer used.
-The "Pick a section" cards underneath are built from the other tabs
+The "Find what you need" cards underneath are built from the other tabs
 automatically, so a new tab appears there too.
 
-The "Popular videos" row is built from `popular: true` flags across `LESSONS`
-and `SHORTS`. That keeps the three front-page picks under your control as the
-channel grows. Clicking one opens its tab with that video already selected.
+The "A few videos to start with" row is built from `popular: true` flags across `LESSONS` and `SHORTS`. That keeps the three front-page picks under your control as the channel grows. Clicking one opens its tab with that video already selected.
 
 ### Search and the library layout
 
@@ -337,8 +332,9 @@ npm run install-deploy-hook   # one-time setup
 
 ```
 index.html                  shell: header, tab hosts, graph template
-css/style.css               all styling, dark + light theme
-js/data.js                  ← hand-written content lives here
+css/style.css               all styling, dark + light + seasonal accents
+js/data.js                  links, lessons, shorts, tabs and Home copy
+js/guides.js                study guides (the only file to edit to add one)
 js/videos.generated.js      auto-synced YouTube uploads (do not edit)
 js/main.js                  tabs, search, home graph, layouts and previews
 js/calc-engine.js           expression parser, formatting and calculator tools
@@ -356,6 +352,9 @@ assets/favicon.svg          neon calculator icon
   and are deep-linkable (`#home`, `#lessons`, `#shorts`, `#study-guides`).
   Old `#videos` links open Lessons.
 - Light and dark theme, remembered in `localStorage`.
+- Subtle automatic seasonal accents (winter / spring / summer / autumn) based on
+  the visitor's month, shown as a soft corner wash, a tinted live dot and a small
+  footer label. The blue brand accent, contrast and theme toggle stay the same.
 - The Home graph opens into an expanded calculator, with optional full-screen
   viewing, expression history, graphing, algebra, geometry, statistics,
   conversions and science lookup.
@@ -375,10 +374,10 @@ assets/favicon.svg          neon calculator icon
 - Staggered hero entrance, a one-time parabola draw, root points that pop in, a
   slow levitation on the graph card, IntersectionObserver scroll reveals and
   smooth hover lifts — all disabled by `prefers-reduced-motion`.
-- A Home-page "Popular videos" row driven by `popular: true` in the data file.
+- A Home-page "A few videos to start with" row driven by `popular: true` in the data file.
 
 ## About the logo
 
 The palette, glow and favicon use the same electric-blue family. The uploaded
 logo image is not in the repo — drop the file into `assets/` if you want to use
-it as a social preview image (`og:image`) or swap the SVG favicon for it.
+it to swap the SVG favicon or add an `og:image` social preview tag.

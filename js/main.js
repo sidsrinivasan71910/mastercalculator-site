@@ -1,6 +1,6 @@
 /* ============================================================
    MASTER CALCULATOR — BEHAVIOUR
-   Builds the tabs, libraries and readers from js/data.js.
+   Builds the tabs, libraries and readers from js/data.js and js/guides.js.
    ============================================================ */
 
 (function () {
@@ -295,6 +295,13 @@
   if (year) year.textContent = new Date().getFullYear();
 
   var themeToggle = document.querySelector(".theme-toggle");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var SEASON_LABELS = {
+    winter: "Winter edition",
+    spring: "Spring edition",
+    summer: "Summer edition",
+    autumn: "Autumn edition"
+  };
 
   function syncThemeLabel() {
     if (!themeToggle) return;
@@ -302,7 +309,16 @@
     themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   }
 
+  function syncSeasonLabel() {
+    var season = root.dataset.season || "winter";
+    document.querySelectorAll("[data-season-label]").forEach(function (el) {
+      el.textContent = SEASON_LABELS[season] || "Seasonal edition";
+    });
+    if (themeMeta) themeMeta.setAttribute("content", root.dataset.theme === "light" ? "#f3f8ff" : "#0b1120");
+  }
+
   syncThemeLabel();
+  syncSeasonLabel();
 
   if (themeToggle) {
     themeToggle.addEventListener("click", function () {
@@ -310,6 +326,7 @@
       root.dataset.theme = next;
       try { localStorage.setItem("mc-theme", next); } catch (e) {}
       syncThemeLabel();
+      syncSeasonLabel();
     });
   }
 
@@ -443,7 +460,7 @@
         '<div class="plot-card">' +
           '<div class="lab-top">' +
             '<span class="lab-kicker mono"><span class="lab-dot" aria-hidden="true"></span>interactive plot</span>' +
-            '<span class="lab-hint mono">move across the graph</span>' +
+            '<span class="lab-hint mono">trace the curve</span>' +
           "</div>" +
           '<div class="lab-bar">' +
             '<span class="plot-eq mono" data-plot-eq>y = ' + curve.label + "</span>" +
@@ -477,7 +494,7 @@
             '<span class="mono" data-curve-note>' + curve.note + "</span>" +
             '<div class="lab-actions">' +
               '<button class="lab-open" type="button" data-open-calculator data-calc-seed="' + curve.expr + '" aria-haspopup="dialog">Expand calculator ' + ICON_EXPAND + "</button>" +
-              '<button class="lab-link" type="button" data-goto="lessons">see it in a lesson ' + ICON_ARROW + "</button>" +
+              '<button class="lab-link" type="button" data-goto="lessons">browse lessons ' + ICON_ARROW + "</button>" +
             "</div>" +
           "</div>" +
         "</div>" +
@@ -647,15 +664,16 @@
     var tab = shorts ? "shorts" : "lessons";
     var topic = spotTopic(item);
     var generic = shorts ? "shorts" : "lessons";
-    var label = (shorts ? "Short pick" : "Lesson pick") +
+    var label = (shorts ? "Short" : "Lesson") +
       (topic && topic.toLowerCase() !== generic ? " · " + esc(topic) : "");
-    var action = shorts ? "Watch the short" : "Watch the lesson";
-    var fallback = (item.tags || []).slice(0, 3).join(" · ") || "Short and visual — made to make the idea click.";
+    var action = shorts ? "Watch short" : "Watch lesson";
+    var fallback = (item.tags || []).slice(0, 3).join(" · ") || "A quick, clear explanation.";
 
     return (
       '<article class="spot-card spot-video">' +
         '<div class="spot-media tone-' + (item.tone || 1) + '">' +
           '<span class="spot-glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
+          thumbImage(item) +
           '<span class="spot-media-play" aria-hidden="true">' + ICON_PLAY + "</span>" +
           '<span class="spot-duration mono">' + esc(item.duration || "") + "</span>" +
         "</div>" +
@@ -685,7 +703,7 @@
         '<div class="spot-copy">' +
           '<p class="spot-label mono">' + label + "</p>" +
           '<h3 class="spot-title">' + esc(guide.title) + "</h3>" +
-          '<p class="spot-text">' + esc(guide.description || "Open the notes and read it the night before.") + "</p>" +
+          '<p class="spot-text">' + esc(guide.description || "Open the guide to read the notes.") + "</p>" +
           '<div class="spot-actions">' +
             '<button class="spot-link" type="button" data-guide-jump="' + esc(guide.id) + '">Open the guide ' + ICON_ARROW + "</button>" +
             '<button class="spot-sub" type="button" data-goto="study-guides">All guides ' + ICON_ARROW + "</button>" +
@@ -712,8 +730,8 @@
         '<div class="spotlight-head">' +
           "<div>" +
             '<p class="kicker">Featured</p>' +
-            "<h2>One idea, three ways in</h2>" +
-            '<p class="home-section-sub">A short, a lesson and a guide from the library — switch between them without leaving the page.</p>' +
+            "<h2>A short, a lesson, or a guide</h2>" +
+            '<p class="home-section-sub">A few picks from the channel and the study guides — switch between them right here.</p>' +
           "</div>" +
           '<div class="spot-switch" role="tablist" aria-label="Spotlight format">' +
             views.map(function (view, index) {
@@ -784,6 +802,22 @@
 
   /* ---------- home cards ---------- */
 
+  function thumbImage(item, compact) {
+    var id = youtubeId(item.link);
+    if (!id) return "";
+    var portrait = compact && item.kind === "short";
+    var base = "https://i.ytimg.com/vi/" + esc(id) + "/";
+    var src = base + (portrait ? "oar2" : "maxresdefault") + ".jpg";
+    var fallback = base + "hqdefault.jpg";
+    return (
+      '<img class="thumb-img" src="' + src + '" alt="" loading="lazy" decoding="async"' +
+        ' data-fallback="' + fallback + '"' +
+        ' onload="this.parentNode.classList.add(\'has-thumb\')"' +
+        ' onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute(\'data-fallback\');}else{this.remove();}" />' +
+      '<span class="thumb-shade" aria-hidden="true"></span>'
+    );
+  }
+
   function thumb(item) {
     // Lessons are the default format, so only shorts get a badge. That keeps
     // a grid of lesson cards from looking like a row of repeated labels.
@@ -794,6 +828,7 @@
     return (
       '<div class="card-thumb tone-' + (item.tone || 1) + '">' +
         '<span class="glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
+        thumbImage(item, true) +
         badge +
         '<span class="duration mono">' + esc(item.duration || "") + "</span>" +
         '<span class="play" aria-hidden="true">' + ICON_PLAY + "</span>" +
@@ -814,6 +849,7 @@
           '<div class="card-thumb tone-' + (item.tone || 1) + '">' +
             '<span class="glyph" aria-hidden="true">' + esc(item.glyph || "∑") + "</span>" +
             '<span class="lead-watermark" aria-hidden="true">' + esc(item.subject || item.topic || "Lesson") + "</span>" +
+            thumbImage(item) +
             rank +
             '<span class="duration mono">' + esc(item.duration || "") + "</span>" +
             '<span class="play" aria-hidden="true">' + ICON_PLAY + "</span>" +
@@ -867,9 +903,9 @@
       '<div class="home-popular" data-reveal>' +
         '<div class="home-section-head">' +
           "<div>" +
-            '<p class="kicker">Watch next</p>' +
-            "<h2>Popular right now</h2>" +
-            '<p class="home-section-sub">One to start with, two to queue up. The full library lives in Lessons and Shorts.</p>' +
+            '<p class="kicker">Start here</p>' +
+            "<h2>A few videos to start with</h2>" +
+            '<p class="home-section-sub">Three picks from the lessons and shorts library. Browse everything under Lessons or Shorts.</p>' +
           "</div>" +
           '<button class="btn btn-ghost btn-compact" type="button" data-goto="lessons">All lessons ' + ICON_ARROW + "</button>" +
         "</div>" +
@@ -902,10 +938,10 @@
       '<nav class="home-explore" data-reveal aria-label="Browse sections">' +
         '<div class="explore-head">' +
           "<div>" +
-            '<p class="kicker">Contents</p>' +
-            "<h2>Pick a section</h2>" +
+            '<p class="kicker">Browse</p>' +
+            "<h2>Find what you need</h2>" +
           "</div>" +
-          '<span class="explore-note mono">' + sections.length + " sections · free to browse</span>" +
+          '<span class="explore-note mono">' + sections.length + " sections · no sign-up</span>" +
         "</div>" +
         '<div class="home-index">' + rows + "</div>" +
       "</nav>"
@@ -927,12 +963,14 @@
   function homeMarkup(tab) {
     var paragraphs = tab.paragraphs || [];
     var stats = [statButton("lessons"), statButton("shorts"), statButton("study-guides")].join("");
+    var heading = tab.heading || "Welcome to";
+    var headingMark = tab.headingMark || ((tab.name || "Master Calculator") + ".");
 
     return (
       '<div class="home-hero">' +
         '<div class="home-copy">' +
           (tab.eyebrow ? '<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>' + esc(tab.eyebrow) + "</p>" : "") +
-          '<h1 class="home-title">Welcome to <span class="title-mark">' + esc(tab.name || "Master Calculator") + "</span>.</h1>" +
+          '<h1 class="home-title"><span class="title-line">' + esc(heading) + '</span> <span class="title-line"><span class="title-mark">' + esc(headingMark) + "</span></span></h1>" +
           paragraphs.map(function (text) { return '<p class="home-lede">' + esc(text) + "</p>"; }).join("") +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" data-site-link="youtube" href="#" target="_blank" rel="noopener">Subscribe on YouTube ' + ICON_ARROW + "</a>" +
