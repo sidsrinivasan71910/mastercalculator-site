@@ -3,6 +3,46 @@ const AUTO_VIDEOS = {
   "channelId": "UC7q3mq7FkHy3jIsWntT5OYg",
   "lessons": [
     {
+      "id": "yt-SV-Ds0quF0s",
+      "videoId": "SV-Ds0quF0s",
+      "title": "Hydrolysis | Polymers → Monomers",
+      "description": "Today we're going over the process that is the exact opposite to dehydration synthesis: hydrolysis! Hydrolysis is the process by which polymers are broken down into individual…",
+      "subject": "Math",
+      "topic": "Percentages & Ratios",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "%",
+      "tone": 3,
+      "link": "https://www.youtube.com/watch?v=SV-Ds0quF0s",
+      "tags": [
+        "Math",
+        "Percentages & Ratios"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-19T17:29:54+00:00"
+    },
+    {
+      "id": "yt-6EcxVAKG9XE",
+      "videoId": "6EcxVAKG9XE",
+      "title": "Dehydration Synthesis | Monomers → Polymers",
+      "description": "Hi everyone, and welcome to Master Calculator! Today we're going over dehydration synthesis, the process by which monomers become polymers! I will start of with the definition,…",
+      "subject": "Math",
+      "topic": "Percentages & Ratios",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "%",
+      "tone": 4,
+      "link": "https://www.youtube.com/watch?v=6EcxVAKG9XE",
+      "tags": [
+        "Math",
+        "Percentages & Ratios"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-19T17:28:07+00:00"
+    },
+    {
       "id": "yt-njlDRlJdduo",
       "videoId": "njlDRlJdduo",
       "title": "Intro to Macromolecules",
@@ -141,26 +181,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-10-26T16:00:15+00:00"
-    },
-    {
-      "id": "yt-D4i-h99fK8E",
-      "videoId": "D4i-h99fK8E",
-      "title": "What Are Triangular Numbers? (Gauss's Formula)",
-      "description": "Hi everyone and welcome to Master Calculator! In today's video we are learning about triangular numbers, an essential concept for competition math. Enjoy! Please subscribe to…",
-      "subject": "Math",
-      "topic": "Lessons",
-      "kind": "lesson",
-      "duration": "3:05",
-      "glyph": "▶",
-      "tone": 3,
-      "link": "https://www.youtube.com/watch?v=D4i-h99fK8E",
-      "tags": [
-        "Math",
-        "Lessons"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-09-20T18:19:35+00:00"
     }
   ],
   "shorts": [
@@ -291,27 +311,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-10-21T18:14:47+00:00"
-    },
-    {
-      "id": "yt-CVtf72FJi-s",
-      "videoId": "CVtf72FJi-s",
-      "title": "The Math Behind Minecraft Speed (Block Theorem #1)",
-      "description": "Welcome to my first Block Theorem video! Today we are going to go over Speed, Distance, and Time, using Minecraft examples. Enjoy Please follow Master Calculator on Instagram…",
-      "subject": "Block Theorem",
-      "topic": "Shorts",
-      "kind": "short",
-      "duration": "02:03",
-      "glyph": "⚡",
-      "tone": 4,
-      "link": "https://www.youtube.com/shorts/CVtf72FJi-s",
-      "tags": [
-        "1",
-        "Block Theorem",
-        "Shorts"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-10-13T00:07:51+00:00"
     }
   ]
 };
