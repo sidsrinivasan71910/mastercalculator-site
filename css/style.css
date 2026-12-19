@@ -5017,7 +5017,6 @@ ul { margin: 0; padding: 0; }
 
 .spot-view[data-spot-view="short"] .spot-label { color: #c4b5fd; }
 .spot-view[data-spot-view="guide"] .spot-label { color: #6ee7c8; }
-.spot-view[data-spot-view="concept"] .spot-label { color: var(--accent-strong); }
 
 .spot-title {
   margin: 0;
@@ -5105,7 +5104,7 @@ ul { margin: 0; padding: 0; }
   letter-spacing: 0.03em;
 }
 
-/* Guide + concept media */
+/* Guide media */
 
 .spot-media.is-doc {
   background:
@@ -5132,56 +5131,6 @@ ul { margin: 0; padding: 0; }
   background: rgba(4, 12, 24, 0.5);
   color: color-mix(in srgb, var(--muted) 86%, transparent);
   font-size: 0.58rem;
-}
-
-.spot-concept { grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr); }
-
-.spot-note {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 7px;
-  padding: 20px 20px 20px 30px;
-  overflow: hidden;
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%),
-    repeating-linear-gradient(180deg, transparent 0 27px, var(--line-soft) 27px 28px),
-    color-mix(in srgb, var(--surface-2) 28%, transparent);
-  rotate: -0.5deg;
-}
-
-.spot-note::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 18px;
-  width: 1px;
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-}
-
-.spot-note-kicker {
-  color: color-mix(in srgb, var(--muted) 62%, transparent);
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.spot-formula {
-  color: var(--text-strong);
-  font-size: 0.84rem;
-  line-height: 1.55;
-}
-
-.spot-formula:first-of-type { color: var(--accent-strong); }
-
-.spot-note-foot {
-  margin-top: 2px;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
-  font-size: 0.6rem;
 }
 
 /* Popular: one lead card + two compact rows */
@@ -5507,13 +5456,6 @@ ul { margin: 0; padding: 0; }
     color-mix(in srgb, var(--surface) 92%, #fff);
 }
 
-[data-theme="light"] .spot-note {
-  background:
-    linear-gradient(180deg, rgba(14, 165, 233, 0.06), transparent 62%),
-    repeating-linear-gradient(180deg, transparent 0 27px, rgba(2, 132, 199, 0.1) 27px 28px),
-    rgba(255, 255, 255, 0.72);
-}
-
 [data-theme="light"] .spot-glyph {
   color: #075985;
   text-shadow: none;
@@ -5542,7 +5484,6 @@ ul { margin: 0; padding: 0; }
 [data-theme="light"] .spot-label { color: #37648c; }
 [data-theme="light"] .spot-view[data-spot-view="short"] .spot-label { color: #6d28d9; }
 [data-theme="light"] .spot-view[data-spot-view="guide"] .spot-label { color: #0f766e; }
-[data-theme="light"] .spot-view[data-spot-view="concept"] .spot-label { color: #075985; }
 
 [data-theme="light"] .index-row[data-section="shorts"] { --row-accent: #7c3aed; }
 [data-theme="light"] .index-row[data-section="study-guides"] { --row-accent: #0f766e; }
@@ -5563,12 +5504,9 @@ ul { margin: 0; padding: 0; }
 }
 
 @media (max-width: 900px) {
-  .spot-card,
-  .spot-concept { grid-template-columns: 1fr; }
+  .spot-card { grid-template-columns: 1fr; }
 
   .spot-media { min-height: 190px; }
-
-  .spot-note { rotate: 0deg; }
 }
 
 @media (max-width: 640px) {
@@ -6455,4 +6393,98 @@ ul { margin: 0; padding: 0; }
   .calc-fields { grid-template-columns: minmax(0, 1fr); }
   .calc-tool-head { align-items: flex-start; flex-direction: column; }
   .calc-graph { min-height: 150px; }
+}
+
+.calc-modal [hidden] { display: none !important; }
+
+/* ---------- calculator polish ---------- */
+
+/* Readout sits under the plot so it never covers ticks or curves */
+.calc-graph-readout {
+  position: static;
+  margin: 0;
+  padding: 8px 11px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--surface) 28%, var(--bg));
+  font-size: 0.66rem;
+  line-height: 1.45;
+}
+
+.calc-tick,
+.calc-axis-label { font: 13px var(--font-mono); }
+
+[data-theme="light"] .calc-key.is-util,
+[data-theme="light"] .calc-error { color: #be123c; }
+
+[data-theme="light"] .calc-result.is-error { border-color: rgba(190, 18, 60, 0.28); }
+
+@media (max-width: 700px) {
+  .calc-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .calc-work {
+    order: 1;
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .calc-pad {
+    order: 2;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .calc-tabs {
+    position: static;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 8px 9px;
+    overflow: visible;
+    background: none;
+  }
+
+  .calc-tab {
+    flex: 1 1 auto;
+    padding: 6px 7px;
+    font-size: 0.66rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .calc-panels { flex: 0 0 auto; overflow: visible; }
+  .calc-graph { min-height: 190px; }
+  .calc-tick,
+  .calc-axis-label { font-size: 17px; }
+  .calc-graph-grid line { stroke-width: 1.6; }
+  .calc-axis { stroke-width: 2; }
+  .calc-graph-curve { stroke-width: 4.6; }
+  .calc-root-dot { r: 6px; }
+  .calc-yint-dot { r: 5.4px; }
+  .calc-graph-trace line { stroke-width: 2.2; }
+  .calc-graph-trace circle { r: 7px; }
+}
+
+@media (max-width: 420px) {
+  .calc-graph-readout { padding: 7px 9px; font-size: 0.6rem; }
+}
+
+@media (max-width: 360px) {
+  .calc-top { gap: 6px; padding: 11px 12px; }
+  .calc-title { min-width: 0; }
+  .calc-title > .mono { font-size: 0.5rem; letter-spacing: 0.035em; white-space: nowrap; }
+  .calc-title h2 { font-size: 1.08rem; }
+  .calc-top-actions { gap: 4px; }
+  .calc-clear-all { padding-inline: 6px; font-size: 0.63rem; white-space: nowrap; }
+  .calc-mode { min-height: 34px; padding: 5px 7px; }
+  .calc-fullscreen,
+  .calc-close { width: 34px; height: 34px; }
+
+  .calc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calc-tab { padding: 7px 4px; font-size: 0.64rem; }
 }

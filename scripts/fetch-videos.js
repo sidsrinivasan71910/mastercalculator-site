@@ -73,9 +73,10 @@ function isChannelPost(text) {
 function guessSubject(text, channelPost) {
   if (isBlockTheorem(text)) return "Block Theorem";
   if (channelPost) return "Master Calculator";
-  if (/\b(biology|cell|dna|photosynth|genetic|enzyme|organelle)\b/i.test(text)) return "Science";
-  if (/\b(chemistry|atom|molecule|reaction|periodic|acid|base)\b/i.test(text)) return "Science";
-  if (/\b(physics|newton|force|motion|energy|wave|electric|gravity)\b/i.test(text)) return "Science";
+  if (/\b(biolog\w*|biochem\w*|cells?|cellular|dna|photosynth\w*|genetic\w*|enzymes?|organelles?|macromolecule\w*|polymers?|monomers?|hydrolysis|dehydration|proteins?|lipids?|nucleic|carbohydrates?|atp)\b/i.test(text)) return "Science";
+  if (/\b(chemistry|atoms?|atomic|elements?|periodic|molecules?|reactions?|acids?|bases?|bonds?|compounds?)\b/i.test(text)) return "Science";
+  if (/\b(physics|newton\w*|forces?|motion|energy|waves?|electric\w*|gravity)\b/i.test(text)) return "Science";
+  if (/\b(scientific method|hypothesis|experiment\w*)\b/i.test(text)) return "Science";
   return "Math";
 }
 
@@ -84,17 +85,18 @@ function guessTopic(text, isShort, channelPost) {
   if (channelPost) return "Channel";
 
   var rules = [
-    [/fraction|decimal|denominator|numerator/i, "Fractions"],
-    [/percent|ratio|proportion|discount|percent change/i, "Percentages & Ratios"],
-    [/exponent|powers?|indices/i, "Exponents"],
-    [/geometry|triangle|circle|angle|area|perimeter|volume|axiom|neutral geometry|pythagor/i, "Geometry"],
-    [/algebra|equation|solve for x|linear/i, "Algebra"],
-    [/prime|factor|divisib|number theory|modulo|remainder/i, "Number Theory"],
-    [/statistic|mean|median|mode|probability|average/i, "Statistics"],
-    [/mental|trick|multiply|multiplying|faster|speed/i, "Mental Math"],
-    [/biology|cell|dna|photosynth|genetic/i, "Biology"],
     [/scientific method|hypothesis|experiment/i, "Scientific Method"],
-    [/physics|newton|force|motion|energy|wave/i, "Physics"]
+    [/\b(biolog\w*|biochem\w*|cells?|cellular|dna|photosynth\w*|genetic\w*|enzymes?|organelles?|macromolecule\w*|polymers?|monomers?|hydrolysis|dehydration|proteins?|lipids?|nucleic|carbohydrates?|atp)\b/i, "Biology"],
+    [/\b(chemistry|atoms?|atomic|elements?|periodic|molecules?|reactions?|acids?|bases?|bonds?|compounds?)\b/i, "Chemistry"],
+    [/\b(physics|newton\w*|forces?|motion|energy|waves?|electric\w*|gravity)\b/i, "Physics"],
+    [/fractions?|decimals?|denominator|numerator/i, "Fractions"],
+    [/\b(percent\w*|ratios?|proportions?|discounts?)\b/i, "Percentages & Ratios"],
+    [/\b(exponents?|powers?|indices)\b/i, "Exponents"],
+    [/\b(geometry|triangles?|circles?|angles?|areas?|perimeters?|volumes?|axioms?|neutral geometry|pythagor\w*|polygons?|quadrilaterals?)\b/i, "Geometry"],
+    [/\b(algebra|equations?|solve for x|linear)\b/i, "Algebra"],
+    [/\b(primes?|factors?|divisib\w*|number theory|modulo|remainders?)\b/i, "Number Theory"],
+    [/\b(statistics?|mean|median|mode|probability|average)\b/i, "Statistics"],
+    [/\b(mental|tricks?|multiply|multiplying|multiplication|faster|speed)\b/i, "Mental Math"]
   ];
 
   for (var i = 0; i < rules.length; i += 1) {
@@ -115,6 +117,7 @@ function glyphFor(topic, isShort) {
     "Statistics": "x̄",
     "Mental Math": "×",
     "Biology": "🧬",
+    "Chemistry": "⚗",
     "Scientific Method": "🔬",
     "Physics": "⚛",
     "Block Theorem": "16²"

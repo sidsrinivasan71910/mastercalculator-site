@@ -314,11 +314,6 @@ const SHORTS = mergeAuto(videoLibrary("short", [
             title: "Multiplying by 11 has never been easier!", duration: "00:27", glyph: "11", tone: 4,
             link: "https://youtube.com/shorts/4wQJd9hYPR8",
             tags: ["Multiplication", "Tricks", "Mental math"]
-          },
-          {
-            title: "Square any number ending 5 in your head", duration: "00:51", glyph: "95²", tone: 1,
-            link: "",
-            tags: ["Number Theory", "Decimals", "Proof"]
           }
         ]
       }
@@ -363,10 +358,6 @@ const SHORTS = mergeAuto(videoLibrary("short", [
 */
 
 const GUIDES = [
-  /* ==========================================================
-     EXAMPLE 1 — MATH GUIDE
-     Replace this block with your first real math guide.
-     ========================================================== */
   {
     id: "neutralgeometry-axioms",
     subject: "Math",
@@ -414,27 +405,6 @@ const GUIDES = [
     // Paste the published link here, e.g.
     // https://docs.google.com/document/d/e/2PACX-.../pub
     docUrl: "https://docs.google.com/document/d/e/2PACX-1vSo7SDCP8E5UShl2feM7p0ODRfH5es_CuFK0UKsRaEZwg35jNdwent6vMxhbDfcfd7ZC2J1ZYIQQnSm/pub"
-  },
-
-  /* ==========================================================
-     EXAMPLE 2 — SCIENCE GUIDE
-     Replace this block with your first real science guide.
-     ========================================================== */
-  {
-    id: "example-science-guide",
-    subject: "science",
-    topic: "Biology",
-    section: "Chemistry of Life",
-    title: "Cells & cellular respiration",
-    description: "What each organelle does, then how glucose becomes ATP — the basics USABO questions build on.",
-    tags: ["Cell organelles", "Glycolysis", "Krebs cycle", "ATP & USABO"],
-    mediaType: "guide",
-    keywords: ["mitochondria", "glycolysis", "krebs cycle", "electron transport chain", "usabo", "cell biology"],
-    read: "8 min read",
-
-    // Paste the published link here, e.g.
-    // https://docs.google.com/document/d/e/2PACX-.../pub
-    docUrl: ""
   }
 ];
 

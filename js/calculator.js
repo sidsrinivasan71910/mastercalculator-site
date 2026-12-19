@@ -41,6 +41,7 @@
   var GR = 628;
   var GT = 16;
   var GB = 332;
+  var coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
@@ -611,10 +612,14 @@
 
     $("[data-graph-insights]", modal).innerHTML = graphInsights(f, samples);
     hideTrace();
+    setDefaultReadout();
+  }
+
+  function setDefaultReadout() {
     var readout = $("[data-graph-readout]", modal);
-    if (readout) {
-      readout.textContent = "x ∈ [" + E.fmt(state.graph.xmin, 2) + ", " + E.fmt(state.graph.xmax, 2) + "] · drag to pan · scroll to zoom";
-    }
+    if (!readout) return;
+    readout.textContent = "x ∈ [" + E.fmt(state.graph.xmin, 2) + ", " + E.fmt(state.graph.xmax, 2) + "]" +
+      (coarsePointer ? " · drag to pan" : " · drag to pan · scroll to zoom");
   }
 
   function scheduleGraph() {
@@ -629,10 +634,7 @@
     if (!modal) return;
     var trace = $("[data-graph-trace]", modal);
     if (trace) trace.setAttribute("hidden", "");
-    var readout = $("[data-graph-readout]", modal);
-    if (readout) {
-      readout.textContent = "x ∈ [" + E.fmt(state.graph.xmin, 2) + ", " + E.fmt(state.graph.xmax, 2) + "] · drag to pan · scroll to zoom";
-    }
+    setDefaultReadout();
   }
 
   function graphPointerX(clientX) {
@@ -768,10 +770,14 @@
       try { svg.releasePointerCapture(event.pointerId); } catch (err) {}
     }
 
-    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointerup", function (event) {
+      var tapped = drag.active && !drag.moved;
+      endDrag(event);
+      if (tapped) traceGraph(event.clientX, event.clientY);
+    });
     svg.addEventListener("pointercancel", endDrag);
-    svg.addEventListener("pointerleave", function () {
-      if (!drag.active) hideTrace();
+    svg.addEventListener("pointerleave", function (event) {
+      if (!drag.active && event.pointerType !== "touch") hideTrace();
     });
 
     svg.addEventListener("wheel", function (event) {
@@ -887,7 +893,7 @@
   function renderFields(cat, tool) {
     var root = $('[data-tool-root="' + cat + '"]', modal);
     if (!root) return;
-    var values = state.values[tool.id] || {};
+    var values = state.values[tool.id] || (state.values[tool.id] = {});
     var fields = fieldsFor(tool, values);
     syncValues(tool, fields);
     $("[data-tool-fields]", root).innerHTML = fields.map(function (field) {

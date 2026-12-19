@@ -118,25 +118,24 @@ The Study Guides tab is a two-column reader. The left sidebar lists
 pane on the right. For example:
 
 ```
-Science
-└─ Biology
-   └─ Chemistry of Life
-      └─ Cells & cellular respiration
+Math
+└─ Geometry
+   └─ Quadrilaterals
+      └─ 33 Basic Quadrilateral Theorems
 ```
 
 A guide is one object in `GUIDES`. Both folder levels come from the guide
 itself, so there is no separate registry to update:
 
-- `topic` is the top folder (Biology, Geometry, …)
-- `section` is the folder inside it (Chemistry of Life, Congruence, …)
+- `topic` is the top folder (Geometry, Neutral Geometry, …)
+- `section` is the folder inside it (Quadrilaterals, Axioms & Theorems, …)
 
 Reuse an existing name to add to that folder, or type a new name and the folder
 appears automatically. Leave `section` out and the guide sits directly under its
 topic.
 
-There are two example guides in `js/data.js` (one Math, one Science). Copy one,
-change the `id`, `subject`, `topic` and `title`, then paste in your document
-link:
+The guides in `js/data.js` are full examples. Copy one, change its `id`,
+`subject`, `topic` and `title`, then paste in your document link:
 
 ```js
 {

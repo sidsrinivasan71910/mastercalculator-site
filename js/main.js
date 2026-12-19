@@ -647,7 +647,7 @@
     var tab = shorts ? "shorts" : "lessons";
     var topic = spotTopic(item);
     var generic = shorts ? "shorts" : "lessons";
-    var label = (shorts ? "Latest short" : "Lesson pick") +
+    var label = (shorts ? "Short pick" : "Lesson pick") +
       (topic && topic.toLowerCase() !== generic ? " · " + esc(topic) : "");
     var action = shorts ? "Watch the short" : "Watch the lesson";
     var fallback = (item.tags || []).slice(0, 3).join(" · ") || "Short and visual — made to make the idea click.";
@@ -696,30 +696,8 @@
     );
   }
 
-  function conceptSpot() {
-    return (
-      '<article class="spot-card spot-concept">' +
-        '<div class="spot-copy">' +
-          '<p class="spot-label mono">Concept · Quadratics</p>' +
-          '<h3 class="spot-title">A parabola is just a map of every square.</h3>' +
-          '<p class="spot-text">x² grows slowly near zero and fast once it passes 1. The −2x term slides the whole curve right, which is why the same shape turns up in projectiles, bridges and basketball arcs.</p>' +
-          '<div class="spot-actions">' +
-            '<button class="spot-link" type="button" data-goto="lessons">Find a lesson ' + ICON_ARROW + "</button>" +
-            '<button class="spot-sub" type="button" data-goto="study-guides">Read the notes ' + ICON_ARROW + "</button>" +
-          "</div>" +
-        "</div>" +
-        '<div class="spot-note" aria-hidden="true">' +
-          '<span class="spot-note-kicker mono">notebook</span>' +
-          '<span class="spot-formula mono">y = x² − 2x − 3</span>' +
-          '<span class="spot-formula mono">= (x − 1)² − 4</span>' +
-          '<span class="spot-note-foot mono">vertex · (1, −4)</span>' +
-        "</div>" +
-      "</article>"
-    );
-  }
-
   function spotlightMarkup() {
-    var views = [{ id: "concept", label: "Concept", html: conceptSpot() }];
+    var views = [];
     var shortPick = pickItem(tabById("shorts"));
     var lessonPick = pickItem(tabById("lessons"));
     var guidePick = pickItem(tabById("study-guides"), true);
@@ -727,14 +705,15 @@
     if (shortPick) views.push({ id: "short", label: "Short", html: videoSpot(shortPick, "short") });
     if (lessonPick) views.push({ id: "lesson", label: "Lesson", html: videoSpot(lessonPick, "lesson") });
     if (guidePick) views.push({ id: "guide", label: "Guide", html: guideSpot(guidePick) });
+    if (!views.length) return "";
 
     return (
-      '<section class="home-spotlight" data-spotlight data-reveal aria-label="This week\'s spotlight">' +
+      '<section class="home-spotlight" data-spotlight data-reveal aria-label="Featured content">' +
         '<div class="spotlight-head">' +
           "<div>" +
-            '<p class="kicker">This week</p>' +
-            "<h2>One idea, four ways in</h2>" +
-            '<p class="home-section-sub">A concept, a short, a lesson and a guide — switch between them without leaving the page.</p>' +
+            '<p class="kicker">Featured</p>' +
+            "<h2>One idea, three ways in</h2>" +
+            '<p class="home-section-sub">A short, a lesson and a guide from the library — switch between them without leaving the page.</p>' +
           "</div>" +
           '<div class="spot-switch" role="tablist" aria-label="Spotlight format">' +
             views.map(function (view, index) {
