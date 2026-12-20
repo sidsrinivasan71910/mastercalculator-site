@@ -350,7 +350,7 @@ const TABS = [
   },
   {
     id: "study-guides",
-    label: "Study Guides",
+    label: "Guides",
     type: "guide",
     kicker: "03 — Study guides",
     heading: "Free notes for exam prep",
