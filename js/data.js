@@ -14,6 +14,17 @@ const SITE = {
   email: "mastercalculatoryt@gmail.com"
 };
 
+/* Optional caption overrides, keyed by the YouTube video ID. */
+const VIDEO_CAPTIONS = {
+  // "VIDEO_ID": "Your edited caption."
+};
+
+/* Copy shown during the opening animation. */
+const INTRO = {
+  tagline: "Math, made clear.",
+  skip: "Skip intro"
+};
+
 /* ---------- helpers ---------- */
 
 function slug(value) {
@@ -35,7 +46,7 @@ function videoLibrary(kind, groups) {
         items.push({
           id: video.id || slug(group.subject + "-" + topic.name + "-" + video.title),
           title: video.title,
-          description: video.description || "",
+          description: videoCaption(video),
           subject: group.subject,
           topic: topic.name,
           kind: kind,
@@ -59,6 +70,13 @@ function youtubeKey(link) {
   return match ? match[1] : "";
 }
 
+function videoCaption(video) {
+  var key = youtubeKey(video.link) || video.videoId || video.id;
+  return Object.prototype.hasOwnProperty.call(VIDEO_CAPTIONS, key)
+    ? VIDEO_CAPTIONS[key]
+    : video.description || "";
+}
+
 /* Adds videos written by scripts/fetch-videos.js, skipping any that are
    already in the hand-written library above. */
 function mergeAuto(items, autoItems) {
@@ -73,7 +91,7 @@ function mergeAuto(items, autoItems) {
     var key = youtubeKey(item.link) || item.id;
     if (!key || seen[key]) return;
     seen[key] = true;
-    items.push(item);
+    items.push(Object.assign({}, item, { description: videoCaption(item) }));
   });
 
   return items;
@@ -312,8 +330,8 @@ const SHORTS = mergeAuto(videoLibrary("short", [
 ]), AUTO.shorts);
 
 /* ---------- study guides ----------
-   Guides live in js/guides.js so adding one is a small, separate edit.
-   The GUIDES list and GUIDE_SUBJECTS are loaded before this file.
+   The guide subjects, entries and tab copy live in js/guides.js.
+   The STUDY_GUIDES_TAB object is loaded before this file.
 */
 
 const TABS = [
@@ -326,7 +344,7 @@ const TABS = [
     headingMark: "made clear.",
     name: "Master Calculator",
     paragraphs: [
-      "Hi everyone and welcome to Master Calculator! I'm a student, and I make math and science videos plus free study guides. Please subscribe to my Youtube Channel, and follow me on Instagram!
+      "I'm a student, and I make short math and science videos plus free study guides. It's the plain-English version of the topics that are easy to miss in class."
     ]
   },
   {
@@ -335,7 +353,7 @@ const TABS = [
     type: "video",
     kicker: "01 — Lessons",
     heading: "Lessons that go step by step",
-    description: "Walkthroughs for many, many topics — algebra, geometry, biology, chemistry, and so much more. Pick a topic on the left and watch here.",
+    description: "Walkthroughs for the topics that need more than a minute — fractions, algebra, geometry and more. Pick a topic on the left and watch here.",
     items: LESSONS
   },
   {
@@ -345,22 +363,15 @@ const TABS = [
     countWord: "short",
     kicker: "02 — Shorts",
     heading: "Quick tricks in under a minute",
-    description: "Mental-math shortcuts, one-minute proofs and quick refreshers! Pick a topic on the left to start.",
+    description: "Mental-math shortcuts, one-minute proofs and quick refreshers. Pick a topic on the left to start.",
     items: SHORTS
   },
-  {
-    id: "study-guides",
-    label: "Guides",
-    type: "guide",
-    kicker: "03 — Study guides",
-    heading: "Free notes for exam prep",
-    description: "Short and neat study guides I made, written the way I'd explain it to a friend. Whether you need a reference page, or a quick refresher, open one on the left to read it here or in a new tab.",
-    items: GUIDES
-  }
+  STUDY_GUIDES_TAB
 ];
 
 const SITE_DATA = {
   site: SITE,
+  intro: INTRO,
   guideSubjects: GUIDE_SUBJECTS,
   tabs: TABS
 };

@@ -1,6 +1,6 @@
 /* ============================================================
    MASTER CALCULATOR — BEHAVIOUR
-   Builds the tabs, libraries and readers from js/data.js and js/guides.js.
+   Builds the tabs, libraries and readers from js/guides.js and js/data.js.
    ============================================================ */
 
 (function () {
@@ -23,6 +23,8 @@
   var videoSelectors = {};
   var guideSelectors = {};
   var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var intro = document.getElementById("intro");
+  var introCopy = DATA.intro || {};
 
   /* ---------- helpers ---------- */
 
@@ -691,7 +693,7 @@
   }
 
   function guideSpot(guide) {
-    var label = "Study guide · " + esc(guide.topic || guide.subject || "Notes");
+    var label = "Study Guide · " + esc(guide.topic || guide.subject || "Notes");
     var meta = [guide.read, "Free document"].filter(Boolean).join(" · ");
 
     return (
@@ -953,9 +955,9 @@
     if (!tab) return "";
     var count = (tab.items || []).length;
     return (
-      '<button class="hero-stat" type="button" data-goto="' + esc(tab.id) + '">' +
+      '<button class="hero-stat" type="button" data-goto="' + esc(tab.id) + '" data-content-count="' + esc(tab.id) + '" data-count="' + count + '">' +
         '<strong class="mono">' + (count ? pad2(count) : "—") + "</strong>" +
-        "<span>" + esc(tab.label.toLowerCase()) + "</span>" +
+        "<span>" + esc(tab.statLabel || tab.label.toLowerCase()) + "</span>" +
       "</button>"
     );
   }
@@ -1304,8 +1306,8 @@
   }
 
   function readerMarkup(item, next) {
-    var kicker = [guideSubjectLabel(item.subject), item.topic, item.section].filter(Boolean).join(" · ") || "Study guide";
-    var media = MEDIA_LABELS[item.mediaType] || "Study guide";
+    var kicker = [guideSubjectLabel(item.subject), item.topic, item.section].filter(Boolean).join(" · ") || "Study Guide";
+    var media = MEDIA_LABELS[item.mediaType] || "Study Guide";
     var doc = docPreviewMarkup(item);
     var body = doc || guideDocEmptyMarkup();
     var footer = next || doc
@@ -1514,6 +1516,7 @@
           '<p class="kicker">' + kickerMarkup(tab.kicker) + "</p>" +
           "<h2>" + esc(tab.heading) + "</h2>" +
           '<p class="panel-desc">' + esc(tab.description) + "</p>" +
+          (tab.notice ? '<p class="panel-notice" role="status">' + esc(tab.notice) + "</p>" : "") +
         "</div>" +
         '<span class="count-pill">' + plural(items.length, word) + "</span>" +
       "</div>";
@@ -2149,10 +2152,80 @@
     selectVideo(entry.tab.id, entry.item.id);
   });
 
+  /* ---------- opening animation ---------- */
+
+  function setupIntro() {
+    if (!intro || !root.classList.contains("intro-pending")) return;
+
+    var tagline = intro.querySelector(".intro-tagline");
+    var skip = intro.querySelector(".intro-skip");
+    if (tagline && introCopy.tagline) tagline.textContent = introCopy.tagline;
+    if (skip && introCopy.skip) skip.textContent = introCopy.skip;
+
+    // Remember the intro for this browser session so it does not replay on
+    // every internal reload. Add ?intro=1 to the URL to watch it again.
+    try { sessionStorage.setItem("mc-intro-seen", "1"); } catch (e) {}
+
+    var regions = [
+      header,
+      document.getElementById("main"),
+      document.querySelector(".site-footer"),
+      document.querySelector(".skip-link")
+    ].filter(Boolean);
+    regions.forEach(function (el) { el.setAttribute("inert", ""); });
+
+    var done = false;
+    var finishTimer = window.setTimeout(finishIntro, 2700);
+
+    function finishIntro() {
+      if (done) return;
+      done = true;
+      window.clearTimeout(finishTimer);
+      root.classList.add("intro-leaving");
+      regions.forEach(function (el) { el.removeAttribute("inert"); });
+      document.removeEventListener("keydown", onKey);
+      intro.removeEventListener("click", onBackdrop);
+
+      window.setTimeout(function () {
+        root.classList.remove("intro-pending", "intro-leaving");
+        intro.setAttribute("aria-hidden", "true");
+      }, 620);
+
+      // The dialog is closing; land keyboard users in the active tab.
+      var active = tabButtons.filter(function (b) {
+        return b.getAttribute("aria-selected") === "true";
+      })[0] || tabButtons[0];
+      if (active) {
+        try { active.focus({ preventScroll: true }); } catch (e) { active.focus(); }
+      }
+    }
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finishIntro();
+      }
+    }
+
+    function onBackdrop(event) {
+      if (event.target.closest(".intro-skip")) return;
+      finishIntro();
+    }
+
+    if (skip) skip.addEventListener("click", finishIntro);
+    intro.addEventListener("click", onBackdrop);
+    document.addEventListener("keydown", onKey);
+
+    if (skip) {
+      try { skip.focus({ preventScroll: true }); } catch (e) { skip.focus(); }
+    }
+  }
+
   /* ---------- start ---------- */
 
   buildSite();
   linkSiteTargets();
   setupReveals();
+  setupIntro();
   activate((location.hash || "").slice(1), {});
 })();

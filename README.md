@@ -32,12 +32,14 @@ one requires touching `index.html`.
 | What | Where |
 | --- | --- |
 | YouTube, Instagram + email links | `js/data.js` → `SITE` |
+| Opening animation tagline + skip label | `js/data.js` → `INTRO` |
+| Captions for any YouTube video | `js/data.js` → `VIDEO_CAPTIONS` (keyed by video ID) |
 | Home page intro (name, badge, one-paragraph bio) | `js/data.js` → first object in `TABS` |
 | Lesson subjects → topics → videos | `js/data.js` → `LESSONS` |
 | Short subjects → topics → videos | `js/data.js` → `SHORTS` |
 | Tab order, labels and intro text | `js/data.js` → `TABS` |
-| Study guide subjects | `js/guides.js` → `GUIDE_SUBJECTS` |
-| Study guides and Google Doc links | `js/guides.js` → `GUIDES` |
+| Study Guide subjects | `js/guides.js` → `GUIDE_SUBJECTS` |
+| Study Guides and Google Doc links | `js/guides.js` → `GUIDES` |
 | Videos added automatically from YouTube | `js/videos.generated.js` |
 
 ### Add a lesson or short
@@ -83,6 +85,19 @@ A video only needs a `title` and `link`. Everything else is optional:
 - `popular: true` — puts the video in the Home page row.
 - `questions` — optional practice quiz (see below).
 - `id` — optional. If omitted, one is generated from subject, topic and title.
+
+Video descriptions (captions shown with videos) are editable in `data.js`.
+Hand-written videos use their `description` field. To replace a synced video's
+YouTube description, add its 11-character video ID to `VIDEO_CAPTIONS`:
+
+```js
+const VIDEO_CAPTIONS = {
+  "VIDEO_ID": "Your corrected caption."
+};
+```
+
+Overrides apply to hand-written and automatically synced videos, and remain in
+place when the video list refreshes.
 
 New subjects and topics appear in first-seen order, so reordering the arrays
 reorders the sidebar. The `kind` value is supplied by `videoLibrary`; do not add
@@ -137,7 +152,7 @@ A guide is one object in `GUIDES` at the top of **`js/guides.js`**, and only
   section: "Solving equations",    // optional folder inside the topic
   description: "One sentence about the guide.",   // optional
   tags: ["Solving for x", "Slope", "Graphing"],   // optional, shown above the doc
-  read: "8 min read"               // optional, defaults to "Study guide"
+  read: "8 min read"               // optional, defaults to "Study Guide"
 }
 ```
 
@@ -187,6 +202,9 @@ The `tags` appear as an **“Inside this guide”** list above the document, so 
 pane has structure even before the document loads. If `docUrl` is empty, a
 designed “full guide coming soon” card fills the space until you add it.
 `guideUrl` is still supported as an alias for `docUrl`.
+
+The Study Guides tab includes a work-in-progress notice. Edit the tab label,
+heading, description and notice in `STUDY_GUIDES_TAB` in `js/guides.js`.
 
 `GUIDE_SUBJECTS` at the top of `js/guides.js` controls the top-level units in
 the sidebar — currently **Math** and **Science**. To add a subject, add one line
@@ -249,6 +267,20 @@ Every content tab gets these automatically — there is nothing to configure.
 Every `id` in the content must be unique across all tabs — that is how a Home
 popular card knows which video to select. Auto-synced IDs are prefixed with `yt-`.
 
+## Opening animation
+
+A short title card plays before the site on a visitor's first page load in a
+browser session. It uses the logo in `assets/logo.svg`, a neon calculator mark
+and the tagline from `INTRO` in `js/data.js`.
+
+- It plays once per session. Add `?intro=1` to the URL to watch it again, or
+  `?intro=0` to skip it.
+- It is skipped automatically when the visitor has `prefers-reduced-motion`
+  turned on.
+- Visitors can skip it with the button, by clicking anywhere, or with `Esc`.
+- The timing and visuals live in `css/style.css` (search for “opening
+  animation”) and `js/main.js` (`setupIntro`). The copy is in `INTRO`.
+
 ## Google Analytics
 
 `index.html` includes a commented-out GA4 snippet in the `<head>`. Replace both
@@ -285,7 +317,7 @@ To correct a guess, add the video ID to `scripts/video-overrides.json`:
 }
 ```
 
-`.github/workflows/update-videos.yml` runs the script every six hours (and on
+`.github/workflows/update-videos.yml` runs the script on a schedule (and on
 demand from **Actions → Update videos**). When it finds a new video it commits
 `js/videos.generated.js` and deploys Firebase Hosting.
 
@@ -342,7 +374,7 @@ js/calculator.js            expandable calculator, graph panel and tool tabs
 scripts/fetch-videos.js     RSS → videos.generated.js
 scripts/install-deploy-hook.sh  auto-deploy after every commit
 scripts/video-overrides.json  optional per-video fixes
-.github/workflows/update-videos.yml  six-hour sync + Firebase deploy
+.github/workflows/update-videos.yml  scheduled sync + Firebase deploy
 assets/favicon.svg          neon calculator icon
 ```
 

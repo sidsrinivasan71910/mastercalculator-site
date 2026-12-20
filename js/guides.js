@@ -51,7 +51,7 @@ function guideLibrary(list) {
       tags: tags,
       mediaType: "guide",
       keywords: keywords,
-      read: entry.read || "Study guide",
+      read: entry.read || "Study Guide",
       docUrl: entry.docUrl || entry.guideUrl || "",
       docEmbed: entry.docEmbed || ""
     };
@@ -88,7 +88,7 @@ const GUIDES = guideLibrary([
     topic: "Geometry",
     section: "Quadrilaterals",
     read: "15 min read",
-    description: "A list of 33 basic theorems for trapezoids, kites, rhombuses, parallelograms, rectangles and squares.",
+    description: "A reference list of 33 basic theorems for trapezoids, kites, rhombuses, parallelograms, rectangles and squares.",
     tags: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
     docUrl: "https://docs.google.com/document/d/e/2PACX-1vSo7SDCP8E5UShl2feM7p0ODRfH5es_CuFK0UKsRaEZwg35jNdwent6vMxhbDfcfd7ZC2J1ZYIQQnSm/pub"
   },
@@ -115,3 +115,15 @@ const GUIDES = guideLibrary([
     docUrl: "https://docs.google.com/document/d/1ofHxb5785rwDUSBVclJRHDhXoWfY7eKXvk4wVciTExg/edit?tab=t.0"
   }
 ]);
+
+const STUDY_GUIDES_TAB = {
+  id: "study-guides",
+  label: "Study Guides",
+  statLabel: "Study Guides",
+  type: "guide",
+  kicker: "03 — Study Guides",
+  heading: "Free notes for exam prep",
+  description: "Study guides I made for my own classes, written the way I'd explain it to a friend before an exam. Open one on the left to read it here or in a new tab.",
+  notice: "Work in progress — more study guides are coming soon.",
+  items: GUIDES
+};
