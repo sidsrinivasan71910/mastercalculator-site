@@ -91,5 +91,16 @@ const GUIDES = guideLibrary([
     description: "A reference list of 33 basic theorems for trapezoids, kites, rhombuses, parallelograms, rectangles and squares.",
     tags: ["Geometry", "Quadrilateral", "Euclidean", "Theorem"],
     docUrl: "https://docs.google.com/document/d/e/2PACX-1vSo7SDCP8E5UShl2feM7p0ODRfH5es_CuFK0UKsRaEZwg35jNdwent6vMxhbDfcfd7ZC2J1ZYIQQnSm/pub"
+  },
+  {
+    id: "Biochem-ElementsofLife",
+    title: "ELements of Life",
+    subject: " ",
+    topic: "Biology",
+    section: "Chemistry of Life",
+    read: "3 min read",
+    description: "A reference list of 33 basic theorems for trapezoids, kites, rhombuses, parallelograms, rectangles and squares.",
+    tags: ["Biology", "Chemistry", "Elements", "CHNOPS"],
+    docUrl: "https://docs.google.com/document/d/1j2UFvH6nIrU6mDsrz4FQaOdC_ORrxtjFr7MOLMVdg-g/edit?tab=t.0"
   }
 ]);
