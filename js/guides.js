@@ -95,7 +95,7 @@ const GUIDES = guideLibrary([
   {
     id: "Biochem-ElementsofLife",
     title: "ELements of Life",
-    subject: " ",
+    subject: "Science",
     topic: "Biology",
     section: "Chemistry of Life",
     read: "3 min read",
