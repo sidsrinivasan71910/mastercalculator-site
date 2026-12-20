@@ -6647,7 +6647,7 @@ body {
 .card-thumb .play { z-index: 1; }
 
 /* ---------- opening animation ----------
-   A short, cinematic title card shown once per browser session. The
+   A short, cinematic title card shown on every full page load. The
    inline script in index.html adds .intro-pending before first paint;
    main.js adds .intro-leaving, then removes both classes. */
 

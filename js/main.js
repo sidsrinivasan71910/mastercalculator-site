@@ -2162,10 +2162,6 @@
     if (tagline && introCopy.tagline) tagline.textContent = introCopy.tagline;
     if (skip && introCopy.skip) skip.textContent = introCopy.skip;
 
-    // Remember the intro for this browser session so it does not replay on
-    // every internal reload. Add ?intro=1 to the URL to watch it again.
-    try { sessionStorage.setItem("mc-intro-seen", "1"); } catch (e) {}
-
     var regions = [
       header,
       document.getElementById("main"),

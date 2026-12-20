@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
   <script>
     (function () {
       var root = document.documentElement;
@@ -48,11 +48,8 @@
       var root = document.documentElement;
       var reduced = false;
       try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-      var seen = false;
-      try { seen = sessionStorage.getItem("mc-intro-seen") === "1"; } catch (e) {}
-      var force = /(?:\?|&)intro=1(?:&|$)/.test(location.search);
       var off = /(?:\?|&)intro=0(?:&|$)/.test(location.search);
-      if (!reduced && !off && (force || !seen)) root.classList.add("intro-pending");
+      if (!reduced && !off) root.classList.add("intro-pending");
       // Safety net: never let a failed script leave the intro covering the site.
       window.setTimeout(function () {
         if (root.classList.contains("intro-pending") && !root.classList.contains("intro-leaving")) {
@@ -216,12 +213,12 @@
     </div>
   </footer>
 
-  <script src="js/videos.generated.js?v=41"></script>
-  <script src="js/guides.js?v=41"></script>
-  <script src="js/data.js?v=41"></script>
-  <script src="js/calc-engine.js?v=41"></script>
-  <script src="js/main.js?v=41"></script>
-  <script src="js/calculator.js?v=41"></script>
+  <script src="js/videos.generated.js?v=42"></script>
+  <script src="js/guides.js?v=42"></script>
+  <script src="js/data.js?v=42"></script>
+  <script src="js/calc-engine.js?v=42"></script>
+  <script src="js/main.js?v=42"></script>
+  <script src="js/calculator.js?v=42"></script>
 
 </body>
 </html>

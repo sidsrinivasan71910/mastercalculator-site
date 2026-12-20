@@ -269,12 +269,11 @@ popular card knows which video to select. Auto-synced IDs are prefixed with `yt-
 
 ## Opening animation
 
-A short title card plays before the site on a visitor's first page load in a
-browser session. It uses the logo in `assets/logo.svg`, a neon calculator mark
-and the tagline from `INTRO` in `js/data.js`.
+A short title card plays before the site on every full page load or refresh.
+It uses the logo in `assets/logo.svg`, a neon calculator mark and the tagline
+from `INTRO` in `js/data.js`.
 
-- It plays once per session. Add `?intro=1` to the URL to watch it again, or
-  `?intro=0` to skip it.
+- Add `?intro=0` to the URL to skip it for that load.
 - It is skipped automatically when the visitor has `prefers-reduced-motion`
   turned on.
 - Visitors can skip it with the button, by clicking anywhere, or with `Esc`.
