@@ -326,7 +326,7 @@ const TABS = [
     headingMark: "made clear.",
     name: "Master Calculator",
     paragraphs: [
-      "I'm a student, and I make short math and science videos plus free study guides. It's the plain-English version of the topics that are easy to miss in class."
+      "Hi everyone and welcome to Master Calculator! I'm a student, and I make math and science videos plus free study guides. Please subscribe to my Youtube Channel, and follow me on Instagram!
     ]
   },
   {
@@ -335,7 +335,7 @@ const TABS = [
     type: "video",
     kicker: "01 — Lessons",
     heading: "Lessons that go step by step",
-    description: "Walkthroughs for the topics that need more than a minute — fractions, algebra, geometry and more. Pick a topic on the left and watch here.",
+    description: "Walkthroughs for many, many topics — algebra, geometry, biology, chemistry, and so much more. Pick a topic on the left and watch here.",
     items: LESSONS
   },
   {
@@ -345,7 +345,7 @@ const TABS = [
     countWord: "short",
     kicker: "02 — Shorts",
     heading: "Quick tricks in under a minute",
-    description: "Mental-math shortcuts, one-minute proofs and quick refreshers. Pick a topic on the left to start.",
+    description: "Mental-math shortcuts, one-minute proofs and quick refreshers! Pick a topic on the left to start.",
     items: SHORTS
   },
   {
@@ -354,7 +354,7 @@ const TABS = [
     type: "guide",
     kicker: "03 — Study guides",
     heading: "Free notes for exam prep",
-    description: "Study guides I made for my own classes, written the way I'd explain it to a friend before an exam. Open one on the left to read it here or in a new tab.",
+    description: "Short and neat study guides I made, written the way I'd explain it to a friend. Whether you need a reference page, or a quick refresher, open one on the left to read it here or in a new tab.",
     items: GUIDES
   }
 ];
