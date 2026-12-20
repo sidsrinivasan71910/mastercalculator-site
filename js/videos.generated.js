@@ -3,6 +3,26 @@ const AUTO_VIDEOS = {
   "channelId": "UC7q3mq7FkHy3jIsWntT5OYg",
   "lessons": [
     {
+      "id": "yt-QSRwDvcTk4w",
+      "videoId": "QSRwDvcTk4w",
+      "title": "Lipids: Are They Actually Polymers?",
+      "description": "Hello! Today we are talking about a class of biological molecules that everyone always messes up: lipids! Chapters 0:00 - Introduction 0:10 - What Is A Lipid? 0:16 - Are Lipids…",
+      "subject": "Science",
+      "topic": "Biology",
+      "kind": "lesson",
+      "duration": "",
+      "glyph": "🧬",
+      "tone": 1,
+      "link": "https://www.youtube.com/watch?v=QSRwDvcTk4w",
+      "tags": [
+        "Science",
+        "Biology"
+      ],
+      "popular": false,
+      "questions": [],
+      "publishedAt": "2026-12-20T16:03:52+00:00"
+    },
+    {
       "id": "yt-SV-Ds0quF0s",
       "videoId": "SV-Ds0quF0s",
       "title": "Hydrolysis | Polymers → Monomers",
@@ -287,30 +307,6 @@ const AUTO_VIDEOS = {
       "popular": false,
       "questions": [],
       "publishedAt": "2026-10-24T10:00:06+00:00"
-    },
-    {
-      "id": "yt-VYroSizvlso",
-      "videoId": "VYroSizvlso",
-      "title": "Minecraft Gold Density (Block Theorem #2) #minecraft #mastercalculator #math",
-      "description": "2nd Block Theorem Video! How much is a Minecraft character actually carrying??? Subscribe for more!",
-      "subject": "Block Theorem",
-      "topic": "Shorts",
-      "kind": "short",
-      "duration": "01:23",
-      "glyph": "⚡",
-      "tone": 3,
-      "link": "https://www.youtube.com/shorts/VYroSizvlso",
-      "tags": [
-        "2",
-        "minecraft",
-        "mastercalculator",
-        "math",
-        "Block Theorem",
-        "Shorts"
-      ],
-      "popular": false,
-      "questions": [],
-      "publishedAt": "2026-10-21T18:14:47+00:00"
     }
   ]
 };
