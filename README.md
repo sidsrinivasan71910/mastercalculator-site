@@ -248,7 +248,8 @@ Every content tab gets these automatically — there is nothing to configure.
 
 - The magnifier opens a search field for that tab. It matches titles,
   descriptions, subjects, topics, keywords, card tags and extra search tags in
-  real time. Press Escape or the X to clear it.
+  real time. Press Escape or the X to clear it. While reading, pressing `/`
+  (outside a text field) opens and focuses the current tab's search.
 - The search field suggests the specific tags used in that tab, so typing
   "frac" offers "Fractions" and "Simplifying fractions" — picking one searches
   for it directly.
@@ -375,6 +376,9 @@ scripts/install-deploy-hook.sh  auto-deploy after every commit
 scripts/video-overrides.json  optional per-video fixes
 .github/workflows/update-videos.yml  scheduled sync + Firebase deploy
 assets/favicon.svg          neon calculator icon
+assets/apple-touch-icon.png  home-screen icon
+assets/og-card.png          social share card (1200 × 630)
+site.webmanifest            app name, icons and browser theme colors
 ```
 
 ## Nice details already included
@@ -393,8 +397,13 @@ assets/favicon.svg          neon calculator icon
 - Calculator results use grouped, non-breaking numeric displays, a one-click
   Copy result button with confirmation, and a Stats panel that updates as its
   data is typed, pasted or cleared.
-- A thin reading-progress bar under the header tracks scroll position, and the
-  Home wordmark has a slow gradient drift in both themes.
+- A thin reading-progress bar under the header tracks scroll position, the
+  Home wordmark has a slow gradient drift in both themes, and a floating
+  back-to-top button appears after one screen of scrolling.
+- Search and in-page anchors play nicely with tabs: `/` jumps into the current
+  section's search, and links like “Back to top” scroll without switching tabs.
+- Open Graph and Twitter cards use the 1200 × 630 share image, and the web
+  manifest gives the site a proper home-screen icon and name.
 - Video previews are dark-tinted thumbnails that blend into the reader; clicking
   one swaps in the inline YouTube player. Lesson quizzes give instant feedback
   and a running score, with no login.

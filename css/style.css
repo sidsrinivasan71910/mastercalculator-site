@@ -7261,3 +7261,132 @@ html.intro-leaving .intro {
 @media (max-width: 400px) {
   .home-title { font-size: clamp(1.65rem, 8.4vw, 2rem); }
 }
+
+/* ---------- final polish ---------- */
+
+/* Anchor jumps (#main, skip link, back to top) clear the sticky header */
+html {
+  scroll-padding-top: calc(var(--header-h, 68px) + 18px);
+}
+
+/* Floating back-to-top control appears once the reader has scrolled a screen */
+.to-top {
+  position: fixed;
+  right: clamp(14px, 2.4vw, 26px);
+  bottom: calc(clamp(16px, 3vw, 28px) + env(safe-area-inset-bottom, 0px));
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 82%, var(--bg));
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: var(--accent-strong);
+  box-shadow:
+    inset 0 1px 0 var(--line-glass),
+    0 14px 30px -16px rgba(2, 8, 23, 0.7),
+    0 0 24px -12px var(--glow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.92);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.28s,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.to-top:hover {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
+  background: color-mix(in srgb, var(--surface) 72%, var(--accent-soft));
+  color: var(--accent-strong);
+  box-shadow:
+    inset 0 1px 0 var(--line-glass),
+    0 18px 34px -16px rgba(2, 8, 23, 0.75),
+    0 0 28px -8px var(--glow);
+  transform: translateY(-2px);
+}
+
+.to-top:active { transform: translateY(0) scale(0.94); }
+
+.to-top svg { width: 18px; height: 18px; }
+
+/* Never show behind the opening title card */
+html.intro-pending .to-top,
+html.intro-leaving .to-top {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-theme="light"] .to-top {
+  box-shadow:
+    inset 0 1px 0 var(--line-glass),
+    0 14px 28px -18px rgba(6, 17, 28, 0.32),
+    0 0 22px -12px var(--glow);
+}
+
+@media (max-width: 520px) {
+  .to-top { width: 40px; height: 40px; }
+  .to-top svg { width: 16px; height: 16px; }
+}
+
+/* Mobile library toolbar: let an open search own the row instead of overflowing */
+@media (max-width: 640px) {
+  .guide-toolbar .panel-tools {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .guide-toolbar .search {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .guide-toolbar .search.is-open .search-box {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .guide-toolbar .search-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .guide-toolbar:has(.search.is-open) .filters-toggle {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+  }
+
+  .guide-toolbar:has(.search.is-open) .filters-toggle-text,
+  .guide-toolbar:has(.search.is-open) .filters-toggle-value {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .intro-tagline { gap: 7px; font-size: 0.58rem; letter-spacing: 0.12em; }
+  .intro-tagline::before,
+  .intro-tagline::after { width: 18px; }
+}

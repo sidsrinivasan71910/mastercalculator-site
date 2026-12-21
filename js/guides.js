@@ -118,7 +118,7 @@ const GUIDES = guideLibrary([
 
 const STUDY_GUIDES_TAB = {
   id: "study-guides",
-  label: "Study Guides",
+  label: "Guides",
   statLabel: "Study Guides",
   type: "guide",
   kicker: "03 — Study Guides",

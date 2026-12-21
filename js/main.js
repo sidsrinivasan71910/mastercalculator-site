@@ -1225,7 +1225,7 @@
 
     return (
       '<div class="search" data-search>' +
-        '<button class="search-toggle" type="button" data-search-toggle aria-expanded="false" aria-controls="' + esc(inputId) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+        '<button class="search-toggle" type="button" data-search-toggle aria-expanded="false" aria-controls="' + esc(inputId) + '" aria-label="' + esc(label) + '" aria-keyshortcuts="/" title="' + esc(label) + ' (press /)">' +
           ICON_SEARCH +
         "</button>" +
         '<div class="search-box">' +
@@ -2118,7 +2118,11 @@
   }
 
   window.addEventListener("popstate", function () {
-    activate((location.hash || "#" + (tabsData[0] && tabsData[0].id)).slice(1), {});
+    // In-page anchors such as #main only scroll; they must not reset the tab.
+    var id = (location.hash || "").slice(1);
+    if (id === "videos") id = "lessons";
+    var known = tabButtons.some(function (b) { return b.dataset.tab === id; });
+    if (known) activate(id, {});
   });
 
   document.addEventListener("click", function (event) {
@@ -2217,11 +2221,11 @@
     }
   }
 
-  /* ---------- scroll progress ---------- */
+  /* ---------- scroll progress + back to top ---------- */
 
   function setupScrollProgress() {
     var bar = document.querySelector(".scroll-progress span");
-    if (!bar) return;
+    var toTop = document.querySelector(".to-top");
     var ticking = false;
 
     function paint() {
@@ -2230,7 +2234,8 @@
       var max = doc.scrollHeight - window.innerHeight;
       var y = window.scrollY || doc.scrollTop || 0;
       var progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-      bar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+      if (bar) bar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+      if (toTop) toTop.classList.toggle("is-visible", y > window.innerHeight * 0.85);
     }
 
     function requestPaint() {
@@ -2241,7 +2246,41 @@
 
     window.addEventListener("scroll", requestPaint, { passive: true });
     window.addEventListener("resize", requestPaint);
+    if (toTop) {
+      toTop.addEventListener("click", function (event) {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+        if (event.detail === 0) {
+          var active = tabButtons.filter(function (b) {
+            return b.getAttribute("aria-selected") === "true";
+          })[0] || tabButtons[0];
+          if (active) active.focus({ preventScroll: true });
+        } else {
+          toTop.blur();
+        }
+      });
+    }
     paint();
+  }
+
+  /* ---------- "/" focuses the current section's search ---------- */
+
+  function setupSearchShortcut() {
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      var target = event.target;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (root.classList.contains("intro-pending")) return;
+      if (document.querySelector("dialog[open]")) return;
+      var panel = document.querySelector(".panel.is-active");
+      if (!panel) return;
+      var toggle = panel.querySelector("[data-search-toggle]");
+      var input = panel.querySelector("[data-search-input]");
+      if (!toggle || !input) return;
+      event.preventDefault();
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+      input.focus();
+      input.select();
+    });
   }
 
   /* ---------- start ---------- */
@@ -2251,5 +2290,6 @@
   setupReveals();
   setupIntro();
   setupScrollProgress();
+  setupSearchShortcut();
   activate((location.hash || "").slice(1), {});
 })();
