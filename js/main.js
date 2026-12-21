@@ -972,7 +972,7 @@
       '<div class="home-hero">' +
         '<div class="home-copy">' +
           (tab.eyebrow ? '<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>' + esc(tab.eyebrow) + "</p>" : "") +
-          '<h1 class="home-title"><span class="title-line">' + esc(heading) + '</span> <span class="title-line"><span class="title-mark">' + esc(headingMark) + "</span></span></h1>" +
+          '<h1 class="home-title"><span class="title-line title-lead">' + esc(heading) + '</span><span class="title-line"><span class="title-mark">' + esc(headingMark) + "</span></span></h1>" +
           paragraphs.map(function (text) { return '<p class="home-lede">' + esc(text) + "</p>"; }).join("") +
           '<div class="hero-actions">' +
             '<a class="btn btn-primary" data-site-link="youtube" href="#" target="_blank" rel="noopener">Subscribe on YouTube ' + ICON_ARROW + "</a>" +
@@ -2171,7 +2171,7 @@
     regions.forEach(function (el) { el.setAttribute("inert", ""); });
 
     var done = false;
-    var finishTimer = window.setTimeout(finishIntro, 2700);
+    var finishTimer = window.setTimeout(finishIntro, 2500);
 
     function finishIntro() {
       if (done) return;
@@ -2217,11 +2217,39 @@
     }
   }
 
+  /* ---------- scroll progress ---------- */
+
+  function setupScrollProgress() {
+    var bar = document.querySelector(".scroll-progress span");
+    if (!bar) return;
+    var ticking = false;
+
+    function paint() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y = window.scrollY || doc.scrollTop || 0;
+      var progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      bar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+    }
+
+    function requestPaint() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(paint);
+    }
+
+    window.addEventListener("scroll", requestPaint, { passive: true });
+    window.addEventListener("resize", requestPaint);
+    paint();
+  }
+
   /* ---------- start ---------- */
 
   buildSite();
   linkSiteTargets();
   setupReveals();
   setupIntro();
+  setupScrollProgress();
   activate((location.hash || "").slice(1), {});
 })();

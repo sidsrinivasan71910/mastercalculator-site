@@ -46,6 +46,7 @@
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   var ICON_FULLSCREEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/></svg>';
 
   function $(selector, root) {
     return (root || document).querySelector(selector);
@@ -108,7 +109,10 @@
         '<div class="calc-display">' +
           '<label class="calc-input-label mono" for="calc-expression">Expression</label>' +
           '<input class="calc-input" id="calc-expression" data-calc-input type="text" inputmode="text" autocomplete="off" spellcheck="false" value="12 + 8 × 3" aria-label="Expression">' +
-          '<output class="calc-output" data-calc-output aria-live="polite">36</output>' +
+          '<div class="calc-output-row">' +
+            '<output class="calc-output" data-calc-output aria-live="polite">36</output>' +
+            '<button class="calc-copy" type="button" data-copy-output aria-label="Copy result" title="Copy result">' + ICON_COPY + "<span>Copy</span></button>" +
+          "</div>" +
           '<p class="calc-error" data-calc-error role="status"></p>' +
         "</div>" +
         '<div class="calc-keys">' +
@@ -268,6 +272,51 @@
     history.unshift({ expression: expression, answer: answer });
     state.history = history.slice(0, 6);
     renderHistory();
+  }
+
+  function copyResult(button) {
+    if (!modal || !button) return;
+    var output = $("[data-calc-output]", modal);
+    var text = output ? output.textContent.trim() : "";
+    if (!text || text === "—") return;
+    var label = button.querySelector("span");
+    var timer = button._copyTimer;
+
+    function feedback(message, ok) {
+      if (label) label.textContent = message;
+      button.classList.toggle("is-copied", ok);
+      if (!ok) button.classList.add("is-error");
+      window.clearTimeout(timer);
+      button._copyTimer = window.setTimeout(function () {
+        if (label) label.textContent = "Copy";
+        button.classList.remove("is-copied", "is-error");
+      }, 1400);
+    }
+
+    function fallback() {
+      try {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        var copied = document.execCommand("copy");
+        area.remove();
+        feedback(copied ? "Copied" : "Copy failed", copied);
+      } catch (e) {
+        feedback("Copy failed", false);
+      }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        feedback("Copied", true);
+      }, fallback);
+    } else {
+      fallback();
+    }
   }
 
   function renderHistory() {
@@ -1017,6 +1066,10 @@
 
   function wireModal() {
     $("[data-calc-close]", modal).addEventListener("click", close);
+    var copyButton = $("[data-copy-output]", modal);
+    if (copyButton) {
+      copyButton.addEventListener("click", function () { copyResult(copyButton); });
+    }
     $("[data-calc-clear-all]", modal).addEventListener("click", clearAll);
     $("[data-calc-fullscreen]", modal).addEventListener("click", toggleFullscreen);
     $("[data-angle-toggle]", modal).addEventListener("click", function () {

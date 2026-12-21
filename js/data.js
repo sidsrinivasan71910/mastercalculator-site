@@ -21,7 +21,7 @@ const VIDEO_CAPTIONS = {
 
 /* Copy shown during the opening animation. */
 const INTRO = {
-  tagline: "Math, made clear.",
+  tagline: "Math and science explained.",
   skip: "Skip intro"
 };
 
@@ -340,8 +340,8 @@ const TABS = [
     label: "Home",
     type: "home",
     eyebrow: "Made by a student · free to use",
-    heading: "Math & science,",
-    headingMark: "made clear.",
+    heading: "Welcome to",
+    headingMark: "Master Calculator.",
     name: "Master Calculator",
     paragraphs: [
       "I'm a student, and I make short math and science videos plus free study guides. It's the plain-English version of the topics that are easy to miss in class."

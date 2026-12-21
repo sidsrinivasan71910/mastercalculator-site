@@ -390,8 +390,11 @@ assets/favicon.svg          neon calculator icon
   viewing, expression history, graphing, algebra, geometry, statistics,
   conversions and science lookup.
   Clear all resets the expression and the active calculator tool.
-- Calculator results use grouped, non-breaking numeric displays; the Stats
-  panel updates as its data is typed, pasted or cleared.
+- Calculator results use grouped, non-breaking numeric displays, a one-click
+  Copy result button with confirmation, and a Stats panel that updates as its
+  data is typed, pasted or cleared.
+- A thin reading-progress bar under the header tracks scroll position, and the
+  Home wordmark has a slow gradient drift in both themes.
 - Video previews are dark-tinted thumbnails that blend into the reader; clicking
   one swaps in the inline YouTube player. Lesson quizzes give instant feedback
   and a running score, with no login.
